@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankup-solo-v8';
+const CACHE_NAME = 'rankup-solo-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './icon.svg',
+  './icon-180.png',
+  './icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
