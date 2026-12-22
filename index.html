@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RANKUP" />
+  <meta name="description" content="Solo gamified self-care and anti-procrastination routine tracker with CS:GO-style ranks and Prestige." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>RANKUP — Solo Daily Progression</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="xp-floater-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Compact Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M14 2L25 8.5V19.5L14 26L3 19.5V8.5L14 2Z" stroke="currentColor" stroke-width="2" fill="rgba(255,255,255,0.04)"/>
+            <path d="M8.5 16L14 10.5L19.5 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 20L14 16.5L17.5 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">RANKUP</span>
+          <span class="brand-sub" id="topbar-date">Today</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="pill-btn streak-pill" id="streak-badge" type="button" title="Current daily streak">
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+              <path d="M13.5 2.2c.3 3.4-1.5 5.4-3.1 7.1-1.3 1.4-2.4 2.7-2.4 4.7a4.5 4.5 0 0 0 9 0c0-1.6-.6-3-1.4-4.2.2 1.4-.4 2.5-1.3 3-.1-2.5-.9-4.5-.8-10.6z"/>
+            </svg>
+          </span>
+          <span id="streak-count">0</span>
+        </button>
+
+        <button class="icon-btn" id="btn-quick-add" type="button" aria-label="Add routine">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-view" id="main-view">
+      <!-- TAB 1: TODAY -->
+      <section class="tab-panel active" id="panel-today" data-tab="today" aria-label="Today's Missions">
+        <!-- Live Rank Card -->
+        <div class="rank-hero" id="rank-hero">
+          <div class="rank-hero-glow" aria-hidden="true"></div>
+          <div class="rank-hero-top">
+            <div class="rank-emblem-wrap" id="hero-emblem-wrap"></div>
+            <div class="rank-hero-info">
+              <div class="rank-tier-row">
+                <span class="rank-tier-label" id="hero-tier-label">SILVER TIER</span>
+                <span class="prestige-chip hidden" id="hero-prestige-chip"></span>
+              </div>
+              <h1 class="rank-title" id="hero-rank-name">Silver I</h1>
+              <div class="rank-meta-row">
+                <span class="rank-xp-main"><strong id="hero-xp-current">0</strong> <span id="hero-xp-next">/ 150 XP</span></span>
+                <span class="rank-bonus-tag hidden" id="hero-bonus-tag">+0% XP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hero-xp-track">
+            <div class="xp-bar-fill" id="hero-xp-fill"></div>
+            <div class="xp-bar-shine"></div>
+          </div>
+
+          <div class="rank-hero-foot">
+            <span class="hero-next-label" id="hero-next-label">150 XP to Silver II</span>
+            <span class="hero-reset-timer" id="hero-reset-timer" title="Time left before missed tasks lose XP">Resets in --:--</span>
+          </div>
+
+          <button class="prestige-banner-btn hidden" id="hero-prestige-cta" type="button">
+            <span>★ MAX RANK REACHED — ENTER PRESTIGE</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Vacation banner (when paused) -->
+        <div class="notice-banner hidden" id="vacation-banner">
+          <div class="notice-text">
+            <strong>Rest Mode Active</strong>
+            <span>Missed-task XP penalties are paused until you resume.</span>
+          </div>
+          <button class="mini-btn" id="btn-resume-vacation" type="button">Resume</button>
+        </div>
+
+        <!-- Daily Telemetry Strip -->
+        <div class="telemetry-strip">
+          <div class="telemetry-card">
+            <span class="tele-label">DONE</span>
+            <span class="tele-value" id="tele-done">0/0</span>
+          </div>
+          <div class="telemetry-card gain">
+            <span class="tele-label">EARNED</span>
+            <span class="tele-value" id="tele-earned">+0</span>
+          </div>
+          <div class="telemetry-card risk">
+            <span class="tele-label">AT RISK</span>
+            <span class="tele-value" id="tele-risk">-0</span>
+          </div>
+        </div>
+
+        <!-- Quick filter chips -->
+        <div class="section-header">
+          <h2 class="section-title">Today's Operations</h2>
+          <div class="segmented-mini" id="today-filter">
+            <button class="seg-btn active" data-filter="all" type="button">All</button>
+            <button class="seg-btn" data-filter="open" type="button">Left</button>
+            <button class="seg-btn" data-filter="done" type="button">Done</button>
+          </div>
+        </div>
+
+        <div class="task-list" id="today-task-list"></div>
+      </section>
+
+      <!-- TAB 2: ROUTINES -->
+      <section class="tab-panel" id="panel-routines" data-tab="routines" aria-label="Manage Routines">
+        <div class="panel-header-row">
+          <div>
+            <h1 class="panel-title">Routines</h1>
+            <p class="panel-subtitle">Weekly, bi-weekly, monthly &amp; custom schedules</p>
+          </div>
+          <button class="primary-btn compact" id="btn-add-routine" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+
+        <!-- Weekly Load Summary -->
+        <div class="card weekly-load-card">
+          <div class="card-head-row">
+            <span class="card-label">WEEKLY XP LOAD</span>
+            <span class="card-stat" id="weekly-total-xp">0 XP / wk</span>
+          </div>
+          <div class="week-bars" id="weekly-xp-bars"></div>
+        </div>
+
+        <!-- Day filter pills -->
+        <div class="day-filter-row" id="routines-day-filter" role="tablist" aria-label="Filter by day">
+          <button class="day-pill active" data-day="all" type="button">All</button>
+          <button class="day-pill" data-day="1" type="button">M</button>
+          <button class="day-pill" data-day="2" type="button">T</button>
+          <button class="day-pill" data-day="3" type="button">W</button>
+          <button class="day-pill" data-day="4" type="button">T</button>
+          <button class="day-pill" data-day="5" type="button">F</button>
+          <button class="day-pill" data-day="6" type="button">S</button>
+          <button class="day-pill" data-day="0" type="button">S</button>
+        </div>
+
+        <div class="routine-list" id="routines-list"></div>
+      </section>
+
+      <!-- TAB 3: RANK & PRESTIGE -->
+      <section class="tab-panel" id="panel-rank" data-tab="rank" aria-label="Ranks and Prestige">
+        <div class="panel-header-row">
+          <div>
+            <h1 class="panel-title">Rank Ladder</h1>
+            <p class="panel-subtitle">18 solo ranks &amp; Prestige medallions</p>
+          </div>
+          <span class="solo-badge">SOLO</span>
+        </div>
+
+        <!-- Prestige Showcase Card -->
+        <div class="card prestige-card" id="prestige-card">
+          <div class="prestige-card-bg" aria-hidden="true"></div>
+          <div class="prestige-row">
+            <div class="prestige-emblem-slot" id="prestige-card-emblem"></div>
+            <div class="prestige-copy">
+              <div class="card-label" id="prestige-label">PRESTIGE STATUS</div>
+              <h2 class="prestige-heading" id="prestige-title">No Prestige Yet</h2>
+              <p class="prestige-desc" id="prestige-desc">Reach <strong>Global Elite</strong> to reset to Silver I and claim your permanent Prestige I medallion +5% XP bonus.</p>
+            </div>
+          </div>
+
+          <div class="prestige-actions">
+            <button class="gold-btn hidden" id="btn-enter-prestige" type="button">
+              <span>Enter Prestige</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7l3-7z"/></svg>
+            </button>
+          </div>
+
+          <div class="prestige-shelf hidden" id="prestige-shelf">
+            <div class="shelf-label">EARNED MEDALLIONS</div>
+            <div class="shelf-icons" id="prestige-shelf-icons"></div>
+          </div>
+        </div>
+
+        <!-- 18-Rank Ladder -->
+        <div class="ladder-list" id="rank-ladder"></div>
+      </section>
+
+      <!-- TAB 4: LOG & SETTINGS -->
+      <section class="tab-panel" id="panel-log" data-tab="log" aria-label="History and Settings">
+        <div class="panel-header-row">
+          <div>
+            <h1 class="panel-title">Service Record</h1>
+            <p class="panel-subtitle">Solo stats, consistency &amp; local settings</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-num" id="stat-lifetime-xp">0</span>
+            <span class="stat-lbl">Lifetime XP</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-num" id="stat-best-streak">0d</span>
+            <span class="stat-lbl">Best Streak</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-num" id="stat-completed">0</span>
+            <span class="stat-lbl">Completed</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-num neg" id="stat-missed-xp">-0</span>
+            <span class="stat-lbl">XP Lost</span>
+          </div>
+        </div>
+
+        <!-- 28-day Consistency Grid -->
+        <div class="card">
+          <div class="card-head-row">
+            <span class="card-label">LAST 28 DAYS</span>
+            <span class="card-stat" id="heatmap-legend">Low → Peak</span>
+          </div>
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+        </div>
+
+        <!-- Recent XP Feed -->
+        <div class="card">
+          <div class="card-head-row">
+            <span class="card-label">RECENT ACTIVITY</span>
+            <span class="card-stat" id="log-count">0 events</span>
+          </div>
+          <div class="activity-list" id="activity-list"></div>
+        </div>
+
+        <!-- Settings -->
+        <div class="card settings-card">
+          <div class="card-head-row">
+            <span class="card-label">SETTINGS</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Sound Effects</strong>
+              <span>Synthesized clicks, XP chimes &amp; fanfare</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-sound" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Rest / Vacation Mode</strong>
+              <span>Freeze miss penalties while taking a break</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-vacation" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Day Reset Hour</strong>
+              <span>Night-owl friendly cutoff for missed tasks</span>
+            </div>
+            <select class="select-input" id="set-cutoff">
+              <option value="0">12:00 AM</option>
+              <option value="1">1:00 AM</option>
+              <option value="2">2:00 AM</option>
+              <option value="3">3:00 AM</option>
+              <option value="4">4:00 AM</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Penalty Severity</strong>
+              <span>How punishing missed routines feel</span>
+            </div>
+            <select class="select-input" id="set-penalty-mode">
+              <option value="1">Standard (100%)</option>
+              <option value="0.5">Forgiving (50%)</option>
+              <option value="1.5">Hardcore (150%)</option>
+            </select>
+          </div>
+
+          <div class="setting-divider"></div>
+
+          <div class="setting-btn-row">
+            <button class="secondary-btn" id="btn-export-data" type="button">Export Backup</button>
+            <button class="secondary-btn" id="btn-import-data" type="button">Import Backup</button>
+            <input type="file" id="import-file-input" accept="application/json" hidden />
+          </div>
+
+          <div class="setting-btn-row">
+            <button class="secondary-btn subtle" id="btn-clear-tasks" type="button">Clear All Tasks</button>
+            <button class="danger-btn" id="btn-reset-all" type="button">Reset Progress</button>
+          </div>
+
+          <!-- Collapsible Test / Sandbox Tools -->
+          <details class="sandbox-details">
+            <summary>Test / Preview Controls</summary>
+            <p class="sandbox-note">Try out day rollover penalties, rank-ups, and Prestige right away without waiting for midnight.</p>
+            <div class="setting-btn-row">
+              <button class="secondary-btn" id="btn-sim-next-day" type="button">Simulate Next Day</button>
+              <button class="secondary-btn" id="btn-sim-xp" type="button">+500 Test XP</button>
+            </div>
+            <div class="setting-btn-row">
+              <button class="secondary-btn" id="btn-sim-max-rank" type="button">Jump to Global Elite</button>
+            </div>
+          </details>
+        </div>
+
+        <p class="offline-footnote">100% Solo &amp; Offline · Saved locally on this device</p>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="today" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Today</span>
+      </button>
+
+      <button class="nav-btn" data-tab="routines" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>Routines</span>
+      </button>
+
+      <button class="nav-btn" data-tab="rank" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        <span>Rank</span>
+      </button>
+
+      <button class="nav-btn" data-tab="log" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span>Record</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Add / Edit Routine -->
+  <div class="modal-backdrop hidden" id="routine-modal" role="dialog" aria-modal="true" aria-labelledby="routine-modal-title">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="routine-modal-title">New Routine</h2>
+        <button class="icon-btn subtle" id="close-routine-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <form id="routine-form" class="sheet-body">
+        <input type="hidden" id="rt-id" />
+
+        <div class="quick-templates" id="quick-templates">
+          <button type="button" class="tpl-chip" data-title="Drink 2L Water" data-cat="Self-Care" data-diff="easy" data-slot="Anytime">💧 Water</button>
+          <button type="button" class="tpl-chip" data-title="Make Bed" data-cat="Chores" data-diff="easy" data-slot="Morning">🛏️ Make Bed</button>
+          <button type="button" class="tpl-chip" data-title="20m Workout" data-cat="Health" data-diff="hard" data-slot="Morning">💪 Workout</button>
+          <button type="button" class="tpl-chip" data-title="Tidy Kitchen" data-cat="Chores" data-diff="medium" data-slot="Evening">🧹 Kitchen</button>
+          <button type="button" class="tpl-chip" data-title="Read 20 Minutes" data-cat="Focus" data-diff="medium" data-slot="Evening">📖 Read</button>
+          <button type="button" class="tpl-chip" data-title="No Doomscrolling 1h" data-cat="Self-Care" data-diff="hard" data-slot="Evening">📵 Unplug</button>
+        </div>
+
+        <label class="field">
+          <span>Task Name</span>
+          <input type="text" id="rt-title" maxlength="60" placeholder="e.g., Brush &amp; floss, Laundry, Walk 30 min" required />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Category</span>
+            <select id="rt-category">
+              <option value="Self-Care">Self-Care</option>
+              <option value="Chores">Chores</option>
+              <option value="Health">Health</option>
+              <option value="Focus">Focus</option>
+              <option value="Finance">Finance</option>
+              <option value="Social">Social</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Time Window</span>
+            <select id="rt-slot">
+              <option value="Anytime">Anytime</option>
+              <option value="Morning">Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Evening">Evening</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Repeat Schedule</span>
+          <select id="rt-schedule-type">
+            <option value="weekly">Weekly (pick days of week)</option>
+            <option value="biweekly">Bi-weekly (every 2 weeks)</option>
+            <option value="monthly">Monthly (same day each month)</option>
+            <option value="quarterly">Quarterly (every 3 months)</option>
+            <option value="interval">Custom interval (every X days)</option>
+            <option value="once">One-time (single date)</option>
+          </select>
+        </label>
+
+        <div class="field" id="rt-weekly-group">
+          <div class="field-label-row">
+            <span>Days of Week</span>
+            <div class="preset-links">
+              <button type="button" class="link-btn" data-preset="all">Every day</button>
+              <button type="button" class="link-btn" data-preset="weekdays">Weekdays</button>
+              <button type="button" class="link-btn" data-preset="weekends">Weekends</button>
+            </div>
+          </div>
+          <div class="day-picker" id="rt-days">
+            <button type="button" class="day-toggle" data-day="1">Mon</button>
+            <button type="button" class="day-toggle" data-day="2">Tue</button>
+            <button type="button" class="day-toggle" data-day="3">Wed</button>
+            <button type="button" class="day-toggle" data-day="4">Thu</button>
+            <button type="button" class="day-toggle" data-day="5">Fri</button>
+            <button type="button" class="day-toggle" data-day="6">Sat</button>
+            <button type="button" class="day-toggle" data-day="0">Sun</button>
+          </div>
+        </div>
+
+        <div class="field hidden" id="rt-anchor-group">
+          <div class="field-row">
+            <label class="field">
+              <div class="field-label-row">
+                <span id="rt-anchor-label">Starting On</span>
+                <button type="button" class="link-btn" id="btn-anchor-today">Today</button>
+              </div>
+              <input type="date" id="rt-anchor-date" />
+            </label>
+            <label class="field hidden" id="rt-interval-wrap">
+              <span>Repeat Every (days)</span>
+              <input type="number" id="rt-interval-days" min="2" max="365" value="10" />
+            </label>
+          </div>
+          <div class="schedule-preview" id="rt-schedule-preview"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span>Difficulty Tier</span>
+            <span class="locked-tag">XP locked</span>
+          </div>
+          <div class="diff-grid" id="rt-diff-grid">
+            <button type="button" class="diff-card" data-diff="easy">
+              <strong>Easy</strong>
+              <span class="diff-xp">+25 / -15</span>
+            </button>
+            <button type="button" class="diff-card active" data-diff="medium">
+              <strong>Medium</strong>
+              <span class="diff-xp">+50 / -30</span>
+            </button>
+            <button type="button" class="diff-card" data-diff="hard">
+              <strong>Hard</strong>
+              <span class="diff-xp">+100 / -60</span>
+            </button>
+            <button type="button" class="diff-card" data-diff="boss">
+              <strong>Boss</strong>
+              <span class="diff-xp">+175 / -100</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="locked-stakes-bar" id="rt-locked-stakes">
+          <div class="stake-pill gain">
+            <span class="stake-pill-lbl">Complete</span>
+            <strong id="rt-preview-gain">+50 XP</strong>
+          </div>
+          <div class="stake-pill loss">
+            <span class="stake-pill-lbl">If Missed</span>
+            <strong id="rt-preview-loss">-30 XP</strong>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Note (optional)</span>
+          <input type="text" id="rt-note" maxlength="100" placeholder="Keep it tiny so starting feels easy" />
+        </label>
+
+        <div class="sheet-actions">
+          <button type="button" class="danger-btn hidden" id="btn-delete-routine">Delete</button>
+          <button type="submit" class="primary-btn flex-1" id="btn-save-routine">Save Routine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Rank Up / Derank Celebration -->
+  <div class="modal-backdrop hidden center-modal" id="rankup-modal" role="dialog" aria-modal="true">
+    <div class="celebrate-card" id="celebrate-card">
+      <div class="celebrate-rays" aria-hidden="true"></div>
+      <div class="celebrate-tag" id="celebrate-tag">RANK UP</div>
+      <div class="celebrate-emblem" id="celebrate-emblem"></div>
+      <h2 class="celebrate-title" id="celebrate-title">Gold Nova I</h2>
+      <p class="celebrate-sub" id="celebrate-sub">Your daily consistency just paid off.</p>
+      <button class="primary-btn wide" id="btn-close-celebrate" type="button">Continue</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Prestige Confirmation -->
+  <div class="modal-backdrop hidden center-modal" id="prestige-modal" role="dialog" aria-modal="true">
+    <div class="celebrate-card prestige-mode">
+      <div class="celebrate-tag gold">CALL OF DUTY STYLE</div>
+      <div class="celebrate-emblem" id="prestige-confirm-emblem"></div>
+      <h2 class="celebrate-title" id="prestige-confirm-title">Enter Prestige I?</h2>
+      <p class="celebrate-sub">
+        Your rank resets to <strong>Silver I (0 XP)</strong> for a fresh climb. You keep all routines, streaks, and history — and permanently unlock this Prestige medallion plus <strong id="prestige-confirm-bonus">+5% XP</strong>.
+      </p>
+      <div class="confirm-actions">
+        <button class="secondary-btn" id="btn-cancel-prestige" type="button">Not Yet</button>
+        <button class="gold-btn" id="btn-confirm-prestige" type="button">Prestige Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Daily Debrief (Missed Tasks Summary) -->
+  <div class="modal-backdrop hidden center-modal" id="debrief-modal" role="dialog" aria-modal="true">
+    <div class="debrief-card">
+      <div class="debrief-tag" id="debrief-tag">DAILY DEBRIEF</div>
+      <h2 class="debrief-title" id="debrief-title">Yesterday Settled</h2>
+      <div class="debrief-summary" id="debrief-summary"></div>
+      <div class="debrief-list" id="debrief-list"></div>
+      <button class="primary-btn wide" id="btn-close-debrief" type="button">Got It, Fresh Day</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="ranks.js"></script>
+  <script src="audio.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

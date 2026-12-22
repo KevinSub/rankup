@@ -1,0 +1,19 @@
+{
+  "name": "RANKUP — Solo Daily Progression",
+  "short_name": "RANKUP",
+  "description": "Gamified solo self-care and chore routine tracker with CS:GO-style ranks and CoD-style Prestige.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
