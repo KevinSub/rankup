@@ -1,7 +1,7 @@
 # RANKUP
 
 Solo, offline-first mobile web app (PWA) for self-care and anti-procrastination with:
-- 18 original competitive ranks (`Iron I` → `Apex Sovereign`) across 5 tiers
+- 26 original competitive ranks across 8 tiers (`Iron` → `Silver` → `Gold` → `Diamond` → `Emerald` → `Sentinel` → `Stormwing` → `Zenith`)
 - Prestige system (Roman-numeral medallions + `+5% XP` bonus per Prestige, capped at `+50%`)
 - Fixed difficulty XP tiers (`Easy`, `Medium`, `Hard`, `Boss`) — no manual XP editing
 - Flexible schedules: Weekly, Bi-weekly, Monthly, Quarterly, Every X Days, and One-time

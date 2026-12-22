@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankup-solo-v4';
+const CACHE_NAME = 'rankup-solo-v5';
 const ASSETS = [
   './',
   './index.html',
