@@ -674,16 +674,18 @@
     const btnPw = $('btn-change-password');
     const btnOut = $('btn-sign-out');
     const btnAuth = $('btn-open-auth');
+    const btnTopbarAuth = $('btn-topbar-auth');
 
     if (!session) {
       badge.textContent = 'Local Only';
       badge.className = 'sync-badge';
       userEl.textContent = 'Not signed in';
-      subEl.textContent = 'Sign in to auto-sync your JSON save';
+      subEl.textContent = 'Log in or sign up to auto-sync your JSON save';
       btnSync.classList.add('hidden');
       btnPw.classList.add('hidden');
       btnOut.classList.add('hidden');
       btnAuth.classList.remove('hidden');
+      if (btnTopbarAuth) btnTopbarAuth.classList.remove('hidden');
       return;
     }
 
@@ -693,6 +695,7 @@
     btnPw.classList.remove('hidden');
     btnOut.classList.remove('hidden');
     btnAuth.classList.add('hidden');
+    if (btnTopbarAuth) btnTopbarAuth.classList.add('hidden');
 
     const { status, error } = CLOUD.getStatus();
     const meta = CLOUD.getSyncMeta();
@@ -748,11 +751,14 @@
       renderAccountCard();
     });
 
-    $('btn-open-auth').addEventListener('click', () => {
+    function openAuthModal() {
       CLOUD.setOfflineMode(false);
       setAuthMode('login');
       showAuthScreen(true);
-    });
+    }
+
+    $('btn-open-auth').addEventListener('click', openAuthModal);
+    $('btn-topbar-auth').addEventListener('click', openAuthModal);
 
     $('btn-sync-now').addEventListener('click', async () => {
       const ok = await CLOUD.pushSave(state);
