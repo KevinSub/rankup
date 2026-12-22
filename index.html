@@ -396,6 +396,41 @@
 
           <div class="setting-divider"></div>
 
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Morning Kickoff</strong>
+              <span>Reminder to start your day's routines</span>
+            </div>
+            <div class="setting-inline-controls">
+              <input type="time" class="time-input" id="set-notify-start-time" value="08:30" aria-label="Morning reminder time" />
+              <label class="switch">
+                <input type="checkbox" id="set-notify-start" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <strong>Evening Check-In</strong>
+              <span>End-of-day reminder to check off tasks</span>
+            </div>
+            <div class="setting-inline-controls">
+              <input type="time" class="time-input" id="set-notify-end-time" value="21:00" aria-label="Evening reminder time" />
+              <label class="switch">
+                <input type="checkbox" id="set-notify-end" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="notify-meta-row">
+            <span class="notify-status-note" id="notify-status-note">Enable a reminder to grant notification permission</span>
+            <button class="link-btn" id="btn-test-notify" type="button">Test</button>
+          </div>
+
+          <div class="setting-divider"></div>
+
           <div class="setting-btn-row">
             <button class="secondary-btn" id="btn-export-data" type="button">Export Backup</button>
             <button class="secondary-btn" id="btn-import-data" type="button">Import Backup</button>
@@ -687,6 +722,7 @@
   <script src="audio.js"></script>
   <script src="storage.js"></script>
   <script src="cloud.js"></script>
+  <script src="notifications.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

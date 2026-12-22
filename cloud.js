@@ -244,6 +244,7 @@
 
   global.CLOUD = {
     SUPABASE_URL,
+    getAnonKey: () => SUPABASE_ANON_KEY,
     isConfigured,
     getSession,
     getUsername,

@@ -2339,3 +2339,35 @@ body {
   background: rgba(255, 107, 107, 0.16);
   color: var(--red);
 }
+
+/* Notification Settings */
+.setting-inline-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.time-input {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.notify-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.notify-status-note {
+  font-size: 11px;
+  color: var(--text-muted);
+}

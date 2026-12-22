@@ -131,4 +131,54 @@ grant execute on function public.rankup_login(text, text) to anon, authenticated
 grant execute on function public.rankup_save(text, text, jsonb) to anon, authenticated;
 grant execute on function public.rankup_change_password(text, text, text) to anon, authenticated;
 
+-- Push subscriptions for background Web Push reminders
+create table if not exists public.push_subscriptions (
+  endpoint text primary key,
+  username text not null references public.user_saves(username) on delete cascade,
+  subscription jsonb not null,
+  last_start_sent text,
+  last_end_sent text,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.push_subscriptions enable row level security;
+
+create or replace function public.rankup_save_push_sub(
+  p_username text,
+  p_password text,
+  p_subscription jsonb
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_user text := lower(trim(p_username));
+  v_endpoint text := p_subscription->>'endpoint';
+begin
+  if v_endpoint is null or v_endpoint = '' then
+    raise exception 'Invalid push subscription.';
+  end if;
+
+  if not exists (
+    select 1 from public.user_saves
+    where username = v_user and password_hash = crypt(p_password, password_hash)
+  ) then
+    raise exception 'Invalid username or password.';
+  end if;
+
+  insert into public.push_subscriptions (endpoint, username, subscription, updated_at)
+  values (v_endpoint, v_user, p_subscription, now())
+  on conflict (endpoint) do update
+    set username = excluded.username,
+        subscription = excluded.subscription,
+        updated_at = now();
+
+  return true;
+end;
+$$;
+
+grant execute on function public.rankup_save_push_sub(text, text, jsonb) to anon, authenticated;
+
 notify pgrst, 'reload schema';

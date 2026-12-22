@@ -1,6 +1,6 @@
 // RANKUP — Solo Mobile Web App Controller
 (function () {
-  const { RANK_SYSTEM, STORE, SFX, CLOUD } = window;
+  const { RANK_SYSTEM, STORE, SFX, CLOUD, NOTIFY } = window;
 
   let state = STORE.loadState();
   SFX.setEnabled(state.settings.sound !== false);
@@ -604,6 +604,11 @@
     $('set-vacation').checked = !!state.settings.vacation;
     $('set-cutoff').value = String(state.settings.cutoffHour || 0);
     $('set-penalty-mode').value = String(state.settings.penaltyMult || 1);
+    $('set-notify-start').checked = !!state.settings.notifyStartEnabled;
+    $('set-notify-start-time').value = state.settings.notifyStartTime || '08:30';
+    $('set-notify-end').checked = !!state.settings.notifyEndEnabled;
+    $('set-notify-end-time').value = state.settings.notifyEndTime || '21:00';
+    $('notify-status-note').textContent = NOTIFY.getStatusText();
   }
 
   function renderAll() {
@@ -863,12 +868,14 @@
       try {
         if (authMode === 'signup') {
           await CLOUD.signUp(username, password, state);
+          NOTIFY.syncPushSubscription();
           showAuthScreen(false);
           renderAll();
           showToast(`Welcome, @${CLOUD.getUsername()}!`);
         } else {
           await CLOUD.signIn(username, password);
           await pullCloudSaveIfAvailable(true);
+          NOTIFY.syncPushSubscription();
           showAuthScreen(false);
           renderAll();
           showToast(`Signed in as @${CLOUD.getUsername()}`);
@@ -1268,6 +1275,43 @@
       updateResetTimer();
     });
 
+    async function handleNotifyToggle(settingKey, checkboxEl) {
+      if (checkboxEl.checked) {
+        const res = await NOTIFY.enableNotifications();
+        if (!res.ok) {
+          checkboxEl.checked = false;
+          state.settings[settingKey] = false;
+          STORE.saveState(state);
+          $('notify-status-note').textContent = NOTIFY.getStatusText();
+          showToast(res.reason || 'Could not enable notifications');
+          return;
+        }
+      }
+      state.settings[settingKey] = checkboxEl.checked;
+      state.settings.timezone = (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+      STORE.saveState(state);
+      $('notify-status-note').textContent = NOTIFY.getStatusText();
+      if (checkboxEl.checked) NOTIFY.checkLocalReminders(state);
+    }
+
+    $('set-notify-start').addEventListener('change', (e) => handleNotifyToggle('notifyStartEnabled', e.target));
+    $('set-notify-end').addEventListener('change', (e) => handleNotifyToggle('notifyEndEnabled', e.target));
+    $('set-notify-start-time').addEventListener('change', (e) => {
+      state.settings.notifyStartTime = e.target.value || '08:30';
+      state.settings.timezone = (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+      STORE.saveState(state);
+    });
+    $('set-notify-end-time').addEventListener('change', (e) => {
+      state.settings.notifyEndTime = e.target.value || '21:00';
+      state.settings.timezone = (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+      STORE.saveState(state);
+    });
+    $('btn-test-notify').addEventListener('click', async () => {
+      const res = await NOTIFY.sendTestNotification();
+      $('notify-status-note').textContent = NOTIFY.getStatusText();
+      showToast(res.ok ? 'Test notification sent!' : (res.reason || 'Notification blocked'));
+    });
+
     $('set-penalty-mode').addEventListener('change', (e) => {
       state.settings.penaltyMult = Number(e.target.value) || 1;
       STORE.saveState(state);
@@ -1407,6 +1451,7 @@
 
     if (CLOUD.getSession()) {
       showAuthScreen(false);
+      NOTIFY.syncPushSubscription();
       if (CLOUD.getSyncMeta().dirty) {
         CLOUD.flushPending(state);
       } else {
@@ -1415,6 +1460,8 @@
     } else if (!CLOUD.isOfflineMode()) {
       showAuthScreen(true);
     }
+
+    NOTIFY.checkLocalReminders(state);
 
     // Update countdown every 30s and check for natural midnight rollover
     setInterval(() => {
@@ -1425,6 +1472,7 @@
       } else {
         updateResetTimer();
       }
+      NOTIFY.checkLocalReminders(state);
     }, 30000);
 
     if (debrief) {

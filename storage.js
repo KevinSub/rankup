@@ -225,6 +225,11 @@
         vacation: false,
         cutoffHour: 0,
         penaltyMult: 1,
+        notifyStartEnabled: false,
+        notifyStartTime: '08:30',
+        notifyEndEnabled: false,
+        notifyEndTime: '21:00',
+        timezone: (Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC',
       },
     };
   }
