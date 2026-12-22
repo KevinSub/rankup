@@ -258,9 +258,18 @@
     }
   }
 
-  function saveState(state) {
+  let onSaveHook = null;
+
+  function setOnSave(fn) {
+    onSaveHook = typeof fn === 'function' ? fn : null;
+  }
+
+  function saveState(state, opts = {}) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!opts.skipSync && onSaveHook) {
+        onSaveHook(state);
+      }
     } catch (e) {
       console.warn('Could not save state', e);
     }
@@ -275,12 +284,12 @@
     const type = r.scheduleType || 'weekly';
     const anchor = r.anchorDate || r.createdDate || dateKey;
 
+    if (dateKey < anchor) return false;
+
     if (type === 'weekly') {
       const dow = getDayOfWeek(dateKey);
       return Array.isArray(r.days) && r.days.includes(dow);
     }
-
-    if (dateKey < anchor) return false;
 
     if (type === 'once') {
       return dateKey === anchor;
@@ -323,7 +332,7 @@
     const out = [];
     const type = r.scheduleType || 'weekly';
     const anchor = r.anchorDate || fromKey;
-    const scanStart = type !== 'weekly' && anchor > fromKey ? anchor : fromKey;
+    const scanStart = anchor > fromKey ? anchor : fromKey;
     if (type === 'once') {
       return anchor >= fromKey ? [anchor] : [];
     }
@@ -352,6 +361,9 @@
     }
     if (type === 'once') {
       return `One-time · ${formatShortDate(anchor)}`;
+    }
+    if (r.anchorDate && r.anchorDate > todayKey) {
+      return `Weekly · from ${formatShortDate(r.anchorDate)}`;
     }
     return 'Weekly';
   }
@@ -530,6 +542,7 @@
     formatShortDate,
     loadState,
     saveState,
+    setOnSave,
     createFreshState,
     isRoutineScheduledOnDate,
     getRoutinesForDate,

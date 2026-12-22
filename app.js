@@ -1,6 +1,6 @@
 // RANKUP — Solo Mobile Web App Controller
 (function () {
-  const { RANK_SYSTEM, STORE, SFX } = window;
+  const { RANK_SYSTEM, STORE, SFX, CLOUD } = window;
 
   let state = STORE.loadState();
   SFX.setEnabled(state.settings.sound !== false);
@@ -612,6 +612,270 @@
     renderRoutines();
     renderRankTab();
     renderLogTab();
+    renderAccountCard();
+  }
+
+  // ===== AUTH & CLOUD SYNC =====
+  let authMode = 'login';
+
+  function setAuthMode(mode) {
+    authMode = mode === 'signup' ? 'signup' : 'login';
+    const isSignup = authMode === 'signup';
+    $('auth-tab-login').classList.toggle('active', !isSignup);
+    $('auth-tab-signup').classList.toggle('active', isSignup);
+    $('auth-confirm-wrap').classList.toggle('hidden', !isSignup);
+    $('auth-password-confirm').required = isSignup;
+    $('auth-password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+    $('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Log In';
+    $('auth-error').classList.add('hidden');
+    updatePasswordMatchHint();
+  }
+
+  function updatePasswordMatchHint() {
+    const hint = $('auth-match-hint');
+    const pw = $('auth-password').value;
+    const confirmPw = $('auth-password-confirm').value;
+    if (authMode !== 'signup' || !confirmPw) {
+      hint.classList.add('hidden');
+      hint.classList.remove('match', 'mismatch');
+      hint.textContent = '';
+      return;
+    }
+    hint.classList.remove('hidden', 'match', 'mismatch');
+    if (pw === confirmPw) {
+      hint.textContent = 'Passwords match';
+      hint.classList.add('match');
+    } else {
+      hint.textContent = 'Passwords do not match';
+      hint.classList.add('mismatch');
+    }
+  }
+
+  function showAuthScreen(show) {
+    $('auth-screen').classList.toggle('hidden', !show);
+  }
+
+  function showAuthError(msg) {
+    const el = $('auth-error');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function renderAccountCard() {
+    const session = CLOUD.getSession();
+    const isAdmin = CLOUD.getUsername() === 'admin';
+    const sandboxEl = $('sandbox-controls');
+    if (sandboxEl) sandboxEl.classList.toggle('hidden', !isAdmin);
+
+    const badge = $('sync-status-badge');
+    const userEl = $('account-username');
+    const subEl = $('account-sub');
+    const btnSync = $('btn-sync-now');
+    const btnPw = $('btn-change-password');
+    const btnOut = $('btn-sign-out');
+    const btnAuth = $('btn-open-auth');
+
+    if (!session) {
+      badge.textContent = 'Local Only';
+      badge.className = 'sync-badge';
+      userEl.textContent = 'Not signed in';
+      subEl.textContent = 'Sign in to auto-sync your JSON save';
+      btnSync.classList.add('hidden');
+      btnPw.classList.add('hidden');
+      btnOut.classList.add('hidden');
+      btnAuth.classList.remove('hidden');
+      return;
+    }
+
+    const username = CLOUD.getUsername();
+    userEl.textContent = `@${username}`;
+    btnSync.classList.remove('hidden');
+    btnPw.classList.remove('hidden');
+    btnOut.classList.remove('hidden');
+    btnAuth.classList.add('hidden');
+
+    const { status, error } = CLOUD.getStatus();
+    const meta = CLOUD.getSyncMeta();
+    if (status === 'syncing') {
+      badge.textContent = 'Syncing...';
+      badge.className = 'sync-badge syncing';
+      subEl.textContent = 'Uploading latest save...';
+    } else if (status === 'offline') {
+      badge.textContent = 'Offline';
+      badge.className = 'sync-badge offline';
+      subEl.textContent = 'Changes saved locally · will sync online';
+    } else if (status === 'error') {
+      badge.textContent = 'Sync Error';
+      badge.className = 'sync-badge error';
+      subEl.textContent = error || 'Could not reach Supabase';
+    } else {
+      badge.textContent = 'Synced';
+      badge.className = 'sync-badge synced';
+      subEl.textContent = meta.lastSyncedAt
+        ? `Auto-sync on · last synced ${new Date(meta.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+        : 'Auto-sync enabled';
+    }
+  }
+
+  async function pullCloudSaveIfAvailable(pushIfEmpty = false) {
+    if (!CLOUD.getSession() || !CLOUD.isConfigured()) return;
+    try {
+      const row = await CLOUD.fetchSave();
+      if (row && row.save_data && Array.isArray(row.save_data.routines)) {
+        state = STORE.importJSON(JSON.stringify(row.save_data));
+        SFX.setEnabled(state.settings.sound !== false);
+        STORE.saveState(state, { skipSync: true });
+        const debrief = STORE.settleElapsedDays(state);
+        renderAll();
+        if (debrief) showDebriefModal(debrief);
+      } else if (pushIfEmpty) {
+        await CLOUD.pushSave(state);
+      }
+    } catch (err) {
+      console.warn('Cloud fetch failed', err);
+    }
+  }
+
+  function bindAuthEvents() {
+    $('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+    $('auth-tab-signup').addEventListener('click', () => setAuthMode('signup'));
+    $('auth-password').addEventListener('input', updatePasswordMatchHint);
+    $('auth-password-confirm').addEventListener('input', updatePasswordMatchHint);
+
+    $('btn-auth-offline').addEventListener('click', () => {
+      CLOUD.setOfflineMode(true);
+      showAuthScreen(false);
+      renderAccountCard();
+    });
+
+    $('btn-open-auth').addEventListener('click', () => {
+      CLOUD.setOfflineMode(false);
+      setAuthMode('login');
+      showAuthScreen(true);
+    });
+
+    $('btn-sync-now').addEventListener('click', async () => {
+      const ok = await CLOUD.pushSave(state);
+      renderAccountCard();
+      showToast(ok ? 'Cloud save synced!' : 'Could not sync right now');
+    });
+
+    $('btn-sign-out').addEventListener('click', async () => {
+      if (!confirm('Sign out of your cloud account? Your local copy stays on this device.')) return;
+      await CLOUD.signOut();
+      renderAccountCard();
+      showAuthScreen(true);
+      showToast('Signed out');
+    });
+
+    // Change Password modal
+    function updatePwModalMatchHint() {
+      const hint = $('pw-match-hint');
+      const pw = $('pw-new').value;
+      const confirmPw = $('pw-confirm').value;
+      if (!confirmPw) {
+        hint.classList.add('hidden');
+        hint.classList.remove('match', 'mismatch');
+        hint.textContent = '';
+        return;
+      }
+      hint.classList.remove('hidden', 'match', 'mismatch');
+      if (pw === confirmPw) {
+        hint.textContent = 'Passwords match';
+        hint.classList.add('match');
+      } else {
+        hint.textContent = 'Passwords do not match';
+        hint.classList.add('mismatch');
+      }
+    }
+
+    function closePasswordModal() {
+      $('password-modal').classList.add('hidden');
+      $('password-form').reset();
+      $('pw-error').classList.add('hidden');
+      updatePwModalMatchHint();
+    }
+
+    $('btn-change-password').addEventListener('click', () => {
+      $('password-form').reset();
+      $('pw-error').classList.add('hidden');
+      updatePwModalMatchHint();
+      $('password-modal').classList.remove('hidden');
+      setTimeout(() => $('pw-old').focus(), 120);
+    });
+
+    $('close-password-modal').addEventListener('click', closePasswordModal);
+    $('password-modal').addEventListener('click', (e) => {
+      if (e.target === $('password-modal')) closePasswordModal();
+    });
+    $('pw-new').addEventListener('input', updatePwModalMatchHint);
+    $('pw-confirm').addEventListener('input', updatePwModalMatchHint);
+
+    $('password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('pw-error').classList.add('hidden');
+      const oldPw = $('pw-old').value;
+      const newPw = $('pw-new').value;
+      const confirmPw = $('pw-confirm').value;
+      if (newPw !== confirmPw) {
+        $('pw-error').textContent = 'New passwords do not match.';
+        $('pw-error').classList.remove('hidden');
+        return;
+      }
+      const btn = $('btn-save-password');
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      try {
+        await CLOUD.changePassword(oldPw, newPw);
+        closePasswordModal();
+        showToast('Password updated!');
+      } catch (err) {
+        $('pw-error').textContent = err.message || 'Could not update password.';
+        $('pw-error').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+      }
+    });
+
+    $('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('auth-error').classList.add('hidden');
+      const username = $('auth-username').value;
+      const password = $('auth-password').value;
+      const confirmPw = $('auth-password-confirm').value;
+      const submitBtn = $('auth-submit-btn');
+
+      if (authMode === 'signup' && password !== confirmPw) {
+        showAuthError('Passwords do not match.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = authMode === 'signup' ? 'Creating...' : 'Logging in...';
+
+      try {
+        if (authMode === 'signup') {
+          await CLOUD.signUp(username, password, state);
+          showAuthScreen(false);
+          renderAll();
+          showToast(`Welcome, @${CLOUD.getUsername()}!`);
+        } else {
+          await CLOUD.signIn(username, password);
+          await pullCloudSaveIfAvailable(true);
+          showAuthScreen(false);
+          renderAll();
+          showToast(`Signed in as @${CLOUD.getUsername()}`);
+        }
+        $('auth-password').value = '';
+        $('auth-password-confirm').value = '';
+      } catch (err) {
+        showAuthError(err.message || 'Authentication failed.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = authMode === 'signup' ? 'Create Account' : 'Log In';
+      }
+    });
   }
 
   // ===== MODALS =====
@@ -751,29 +1015,30 @@
     const isWeekly = type === 'weekly';
     const isInterval = type === 'interval';
     $('rt-weekly-group').classList.toggle('hidden', !isWeekly);
-    $('rt-anchor-group').classList.toggle('hidden', isWeekly);
+    $('rt-anchor-group').classList.remove('hidden');
     $('rt-interval-wrap').classList.toggle('hidden', !isInterval);
     $('rt-anchor-label').textContent = type === 'once' ? 'Scheduled Date' : 'Starting On';
 
-    if (!isWeekly) {
-      const todayKey = STORE.getTodayKey(state);
-      const anchor = $('rt-anchor-date').value || todayKey;
-      const intervalDays = Math.max(2, Math.floor(Number($('rt-interval-days').value) || 10));
-      const previewObj = { scheduleType: type, anchorDate: anchor, intervalDays, days: [] };
-      const upcoming = STORE.getNextOccurrences(previewObj, todayKey, 3);
-      if (type === 'once') {
-        $('rt-schedule-preview').textContent = anchor < todayKey
-          ? 'Pick today or a future date for a one-time task.'
-          : `Scheduled once on ${STORE.formatFriendlyDate(anchor)}.`;
-      } else if (upcoming.length > 0) {
-        const formatted = upcoming.map((k) => STORE.formatShortDate(k)).join(' · ');
-        const endHint = (type === 'monthly' || type === 'quarterly') && Number(anchor.split('-')[2]) >= 29
-          ? ' (uses last day on shorter months)'
-          : '';
-        $('rt-schedule-preview').textContent = `Next dates: ${formatted}${endHint}`;
-      } else {
-        $('rt-schedule-preview').textContent = 'Choose a valid start date.';
-      }
+    const todayKey = STORE.getTodayKey(state);
+    const anchor = $('rt-anchor-date').value || todayKey;
+    const intervalDays = Math.max(2, Math.floor(Number($('rt-interval-days').value) || 10));
+    const days = isWeekly ? getFormDays() : [];
+    const previewObj = { scheduleType: type, anchorDate: anchor, intervalDays, days };
+    const upcoming = STORE.getNextOccurrences(previewObj, todayKey, 3);
+    if (type === 'once') {
+      $('rt-schedule-preview').textContent = anchor < todayKey
+        ? 'Pick today or a future date for a one-time task.'
+        : `Scheduled once on ${STORE.formatFriendlyDate(anchor)}.`;
+    } else if (isWeekly && days.length === 0) {
+      $('rt-schedule-preview').textContent = 'Pick at least one day of the week.';
+    } else if (upcoming.length > 0) {
+      const formatted = upcoming.map((k) => STORE.formatShortDate(k)).join(' · ');
+      const endHint = (type === 'monthly' || type === 'quarterly') && Number(anchor.split('-')[2]) >= 29
+        ? ' (uses last day on shorter months)'
+        : '';
+      $('rt-schedule-preview').textContent = `Next dates: ${formatted}${endHint}`;
+    } else {
+      $('rt-schedule-preview').textContent = 'Choose a valid start date.';
     }
   }
 
@@ -921,7 +1186,10 @@
     $('btn-delete-routine').addEventListener('click', handleDeleteRoutine);
 
     document.querySelectorAll('#rt-days .day-toggle').forEach((btn) => {
-      btn.addEventListener('click', () => btn.classList.toggle('active'));
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('active');
+        updateScheduleFormUI();
+      });
     });
 
     document.querySelectorAll('[data-preset]').forEach((btn) => {
@@ -930,6 +1198,7 @@
         if (p === 'all') setFormDays([0, 1, 2, 3, 4, 5, 6]);
         if (p === 'weekdays') setFormDays([1, 2, 3, 4, 5]);
         if (p === 'weekends') setFormDays([0, 6]);
+        updateScheduleFormUI();
       });
     });
 
@@ -1060,8 +1329,9 @@
     // Streak pill opens Record tab
     $('streak-badge').addEventListener('click', () => switchTab('log'));
 
-    // Sandbox test controls
+    // Sandbox test controls (admin only)
     $('btn-sim-next-day').addEventListener('click', () => {
+      if (CLOUD.getUsername() !== 'admin') return;
       state.dayOffset = (state.dayOffset || 0) + 1;
       const debrief = STORE.settleElapsedDays(state);
       renderAll();
@@ -1070,6 +1340,7 @@
     });
 
     $('btn-sim-xp').addEventListener('click', () => {
+      if (CLOUD.getUsername() !== 'admin') return;
       const oldRank = RANK_SYSTEM.getRankForXP(state.xp).rank;
       state.xp += 500;
       state.lifetimeXP += 500;
@@ -1087,6 +1358,7 @@
     });
 
     $('btn-sim-max-rank').addEventListener('click', () => {
+      if (CLOUD.getUsername() !== 'admin') return;
       const need = RANK_SYSTEM.MAX_RANK.xp - state.xp;
       if (need <= 0) {
         showToast('Already at Apex Sovereign!');
@@ -1103,6 +1375,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeRoutineModal();
+        $('password-modal').classList.add('hidden');
         $('rankup-modal').classList.add('hidden');
         $('prestige-modal').classList.add('hidden');
         $('debrief-modal').classList.add('hidden');
@@ -1112,10 +1385,30 @@
 
   // ===== INIT =====
   function init() {
+    STORE.setOnSave((savedState) => CLOUD.scheduleAutoSync(savedState));
+    CLOUD.onStatusChange(() => renderAccountCard());
+
+    window.addEventListener('online', () => CLOUD.flushPending(state));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') CLOUD.flushPending(state);
+    });
+
     // Process any missed days since last visit
     const debrief = STORE.settleElapsedDays(state);
     bindEvents();
+    bindAuthEvents();
     renderAll();
+
+    if (CLOUD.getSession()) {
+      showAuthScreen(false);
+      if (CLOUD.getSyncMeta().dirty) {
+        CLOUD.flushPending(state);
+      } else {
+        pullCloudSaveIfAvailable(false);
+      }
+    } else if (!CLOUD.isOfflineMode()) {
+      showAuthScreen(true);
+    }
 
     // Update countdown every 30s and check for natural midnight rollover
     setInterval(() => {

@@ -18,6 +18,54 @@
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="xp-floater-layer" aria-hidden="true"></div>
 
+  <!-- AUTH SCREEN (Login / Sign Up) -->
+  <section class="auth-screen hidden" id="auth-screen" aria-label="Account Sign In">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark auth-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M14 2L25 8.5V19.5L14 26L3 19.5V8.5L14 2Z" stroke="currentColor" stroke-width="2" fill="rgba(255,255,255,0.04)"/>
+            <path d="M8.5 16L14 10.5L19.5 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 20L14 16.5L17.5 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+          </svg>
+        </div>
+        <h1 class="auth-title">RANKUP</h1>
+        <p class="auth-sub">Sync your solo ranks, routines &amp; XP across devices</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="auth-tab-login" data-mode="login">Log In</button>
+        <button type="button" class="auth-tab" id="auth-tab-signup" data-mode="signup">Sign Up</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="auth-username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" placeholder="e.g., CoolKid27" required />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="auth-password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required />
+        </label>
+
+        <label class="field hidden" id="auth-confirm-wrap">
+          <span>Confirm Password</span>
+          <input type="password" id="auth-password-confirm" autocomplete="new-password" minlength="6" placeholder="Re-enter password" />
+          <span class="auth-match-hint hidden" id="auth-match-hint" aria-live="polite"></span>
+        </label>
+
+        <div class="auth-error hidden" id="auth-error" role="alert"></div>
+
+        <button type="submit" class="primary-btn wide" id="auth-submit-btn">Log In</button>
+      </form>
+
+      <button type="button" class="auth-offline-btn" id="btn-auth-offline">
+        Continue offline (local device only)
+      </button>
+    </div>
+  </section>
+
   <div class="app-shell">
     <!-- Top Compact Bar -->
     <header class="topbar">
@@ -271,6 +319,26 @@
           <div class="activity-list" id="activity-list"></div>
         </div>
 
+        <!-- Cloud Account & Sync -->
+        <div class="card account-card" id="account-card">
+          <div class="card-head-row">
+            <span class="card-label">CLOUD SAVE</span>
+            <span class="sync-badge" id="sync-status-badge">Local Only</span>
+          </div>
+          <div class="account-row">
+            <div class="account-copy">
+              <strong id="account-username">Not signed in</strong>
+              <span id="account-sub">Sign in to auto-sync your JSON save</span>
+            </div>
+            <div class="account-actions">
+              <button class="secondary-btn compact hidden" id="btn-sync-now" type="button">Sync Now</button>
+              <button class="secondary-btn compact hidden" id="btn-change-password" type="button">Password</button>
+              <button class="secondary-btn compact hidden" id="btn-sign-out" type="button">Sign Out</button>
+              <button class="primary-btn compact" id="btn-open-auth" type="button">Log In</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Settings -->
         <div class="card settings-card">
           <div class="card-head-row">
@@ -338,8 +406,8 @@
             <button class="danger-btn" id="btn-reset-all" type="button">Reset Progress</button>
           </div>
 
-          <!-- Collapsible Test / Sandbox Tools -->
-          <details class="sandbox-details">
+          <!-- Collapsible Test / Sandbox Tools (admin only) -->
+          <details class="sandbox-details hidden" id="sandbox-controls">
             <summary>Test / Preview Controls</summary>
             <p class="sandbox-note">Try out day rollover penalties, rank-ups, and Prestige right away without waiting for midnight.</p>
             <div class="setting-btn-row">
@@ -579,12 +647,45 @@
     </div>
   </div>
 
+  <!-- MODAL: Change Password -->
+  <div class="modal-backdrop hidden" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="password-modal-title">Change Password</h2>
+        <button class="icon-btn subtle" id="close-password-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form id="password-form" class="sheet-body">
+        <label class="field">
+          <span>Current Password</span>
+          <input type="password" id="pw-old" autocomplete="current-password" required />
+        </label>
+        <label class="field">
+          <span>New Password</span>
+          <input type="password" id="pw-new" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required />
+        </label>
+        <label class="field">
+          <span>Confirm New Password</span>
+          <input type="password" id="pw-confirm" autocomplete="new-password" minlength="6" placeholder="Re-enter new password" required />
+          <span class="auth-match-hint hidden" id="pw-match-hint" aria-live="polite"></span>
+        </label>
+        <div class="auth-error hidden" id="pw-error" role="alert"></div>
+        <div class="sheet-actions">
+          <button type="submit" class="primary-btn flex-1" id="btn-save-password">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <script src="ranks.js"></script>
   <script src="audio.js"></script>
   <script src="storage.js"></script>
+  <script src="cloud.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

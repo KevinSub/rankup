@@ -14,9 +14,9 @@
   --red-soft: rgba(255, 107, 107, 0.14);
   --gold: #f6c453;
   --gold-soft: rgba(246, 196, 83, 0.16);
-  --rank-accent: #9fb0c8;
-  --rank-accent-2: #cbd5e1;
-  --rank-glow: rgba(159, 176, 200, 0.28);
+  --rank-accent: #84a98c;
+  --rank-accent-2: #a8c6af;
+  --rank-glow: rgba(132, 169, 140, 0.30);
   --radius-xl: 22px;
   --radius-lg: 16px;
   --radius-md: 12px;
@@ -2136,4 +2136,196 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Auth Screen (Login / Sign Up) */
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, var(--safe-top)) 18px max(20px, var(--safe-bot));
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(132, 169, 140, 0.18), transparent 60%),
+    radial-gradient(90% 60% at 85% 110%, rgba(168, 198, 175, 0.12), transparent 55%),
+    var(--bg);
+  overflow-y: auto;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 390px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 24px 20px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.auth-logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 2px;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.auth-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.auth-tab.active {
+  background: var(--surface-3, rgba(255, 255, 255, 0.09));
+  color: var(--text);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 107, 107, 0.14);
+  border: 1px solid rgba(255, 107, 107, 0.38);
+  color: #fecaca;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.auth-match-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.auth-match-hint.match {
+  color: var(--green);
+}
+
+.auth-match-hint.mismatch {
+  color: var(--red);
+}
+
+.auth-offline-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-offline-btn:hover {
+  color: var(--text);
+}
+
+/* Account / Cloud Sync Card */
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.account-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-copy strong {
+  font-size: 14px;
+}
+
+.account-copy span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sync-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.sync-badge.synced {
+  background: rgba(56, 211, 159, 0.16);
+  color: var(--green);
+}
+
+.sync-badge.syncing {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.sync-badge.offline {
+  background: rgba(246, 196, 83, 0.16);
+  color: var(--gold);
+}
+
+.sync-badge.error {
+  background: rgba(255, 107, 107, 0.16);
+  color: var(--red);
 }

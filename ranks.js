@@ -3,9 +3,9 @@
   const TIERS = {
     iron: {
       label: 'Iron Tier',
-      accent: '#9098a6',
-      accent2: '#c4cbd6',
-      glow: 'rgba(144, 152, 166, 0.28)',
+      accent: '#84a98c',
+      accent2: '#a8c6af',
+      glow: 'rgba(132, 169, 140, 0.30)',
       bg1: '#23262e',
       bg2: '#0f1116',
       metal1: '#c6cdd8',

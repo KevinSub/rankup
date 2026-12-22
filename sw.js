@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rankup-solo-v6';
+const CACHE_NAME = 'rankup-solo-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './ranks.js',
   './audio.js',
   './storage.js',
+  './cloud.js',
   './app.js',
   './manifest.json',
   './icon.svg',
