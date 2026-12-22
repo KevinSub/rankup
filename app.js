@@ -511,7 +511,7 @@
       shelf.classList.add('hidden');
     }
 
-    // Build 18-rank ladder grouped by tier
+    // Build 40-rank ladder grouped by tier
     const ladderEl = $('rank-ladder');
     let lastTier = null;
     let html = '';
@@ -637,7 +637,7 @@
       tag.textContent = rank.id === RANK_SYSTEM.MAX_RANK.id ? 'MAX RANK REACHED' : 'RANK UP';
       tag.className = 'celebrate-tag' + (rank.id === RANK_SYSTEM.MAX_RANK.id ? ' gold' : '');
       $('celebrate-sub').textContent = rank.id === RANK_SYSTEM.MAX_RANK.id
-        ? 'You conquered all 26 ranks! Enter Prestige on the Rank tab whenever you are ready.'
+        ? 'You conquered all 40 ranks! Enter Prestige on the Rank tab whenever you are ready.'
         : 'Consistency beats motivation. Keep stacking wins.';
       SFX.rankUp();
       launchConfetti([RANK_SYSTEM.TIERS[rank.tier].accent, '#ffffff', '#fde68a']);

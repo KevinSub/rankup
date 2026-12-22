@@ -83,34 +83,63 @@
     },
   };
 
-  // 26 ranks across 8 tiers: Iron -> Silver -> Gold -> Diamond -> Emerald -> Sentinel -> Stormwing -> Zenith
+  // 40 ranks across 8 tiers (5 per tier; ranks 4 & 5 carry special titles)
   const RANKS = [
-    { id: 1,  name: 'Iron I',               short: 'IR1', xp: 0,     tier: 'iron',     motif: 'chevrons',    count: 1 },
-    { id: 2,  name: 'Iron II',              short: 'IR2', xp: 150,   tier: 'iron',     motif: 'chevrons',    count: 2 },
-    { id: 3,  name: 'Iron III',             short: 'IR3', xp: 320,   tier: 'iron',     motif: 'chevrons',    count: 3 },
-    { id: 4,  name: 'Iron IV',              short: 'IR4', xp: 520,   tier: 'iron',     motif: 'chevrons',    count: 4 },
-    { id: 5,  name: 'Silver I',             short: 'SV1', xp: 760,   tier: 'silver',   motif: 'chevrons',    count: 2 },
-    { id: 6,  name: 'Silver II',            short: 'SV2', xp: 1040,  tier: 'silver',   motif: 'chevrons',    count: 3 },
-    { id: 7,  name: 'Steel Initiate',       short: 'SI',  xp: 1360,  tier: 'silver',   motif: 'silverElite', count: 1 },
-    { id: 8,  name: 'Steel Vanguard',       short: 'SV',  xp: 1720,  tier: 'silver',   motif: 'silverElite', count: 2 },
-    { id: 9,  name: 'Gold I',               short: 'GD1', xp: 2140,  tier: 'gold',     motif: 'stars',       count: 1 },
-    { id: 10, name: 'Gold II',              short: 'GD2', xp: 2600,  tier: 'gold',     motif: 'stars',       count: 2 },
-    { id: 11, name: 'Gold III',             short: 'GD3', xp: 3120,  tier: 'gold',     motif: 'stars',       count: 3 },
-    { id: 12, name: 'Solar Striker',        short: 'SS',  xp: 3700,  tier: 'gold',     motif: 'stars',       count: 4 },
-    { id: 13, name: 'Diamond I',            short: 'DM1', xp: 4340,  tier: 'diamond',  motif: 'diamond',     count: 1 },
-    { id: 14, name: 'Diamond II',           short: 'DM2', xp: 5040,  tier: 'diamond',  motif: 'diamond',     count: 2 },
-    { id: 15, name: 'Diamond III',          short: 'DM3', xp: 5800,  tier: 'diamond',  motif: 'diamond',     count: 3 },
-    { id: 16, name: 'Emerald I',            short: 'EM1', xp: 6620,  tier: 'emerald',  motif: 'emerald',     count: 1 },
-    { id: 17, name: 'Emerald II',           short: 'EM2', xp: 7500,  tier: 'emerald',  motif: 'emerald',     count: 2 },
-    { id: 18, name: 'Emerald III',          short: 'EM3', xp: 8450,  tier: 'emerald',  motif: 'emerald',     count: 3 },
-    { id: 19, name: 'Sentinel I',           short: 'SN1', xp: 9480,  tier: 'guardian', motif: 'guardian',    count: 1 },
-    { id: 20, name: 'Sentinel II',          short: 'SN2', xp: 10580, tier: 'guardian', motif: 'guardian',    count: 2 },
-    { id: 21, name: 'Sentinel Prime',       short: 'SNP', xp: 11760, tier: 'guardian', motif: 'guardian',    count: 3 },
-    { id: 22, name: 'High Warden',          short: 'HW',  xp: 13020, tier: 'guardian', motif: 'dmg',         count: 1 },
-    { id: 23, name: 'Stormwing',            short: 'SW',  xp: 14380, tier: 'eagle',    motif: 'eagle',       count: 1 },
-    { id: 24, name: 'Stormwing Ascendant',  short: 'SWA', xp: 15850, tier: 'eagle',    motif: 'eagle',       count: 2 },
-    { id: 25, name: 'Sovereign',            short: 'SOV', xp: 17450, tier: 'global',   motif: 'supreme',     count: 1 },
-    { id: 26, name: 'Apex Sovereign',       short: 'APX', xp: 19200, tier: 'global',   motif: 'global',      count: 1 },
+    // Iron Tier (1-5)
+    { id: 1,  name: 'Iron I',              short: 'IR1', xp: 0,     tier: 'iron',     motif: 'chevrons',    count: 1 },
+    { id: 2,  name: 'Iron II',             short: 'IR2', xp: 120,   tier: 'iron',     motif: 'chevrons',    count: 2 },
+    { id: 3,  name: 'Iron III',            short: 'IR3', xp: 260,   tier: 'iron',     motif: 'chevrons',    count: 3 },
+    { id: 4,  name: 'Steel Initiate',      short: 'SI',  xp: 420,   tier: 'iron',     motif: 'silverElite', count: 1 },
+    { id: 5,  name: 'Steel Vanguard',      short: 'SV',  xp: 600,   tier: 'iron',     motif: 'silverElite', count: 2 },
+
+    // Silver Tier (6-10)
+    { id: 6,  name: 'Silver I',            short: 'SV1', xp: 820,   tier: 'silver',   motif: 'chevrons',    count: 1 },
+    { id: 7,  name: 'Silver II',           short: 'SV2', xp: 1060,  tier: 'silver',   motif: 'chevrons',    count: 2 },
+    { id: 8,  name: 'Silver III',          short: 'SV3', xp: 1320,  tier: 'silver',   motif: 'chevrons',    count: 3 },
+    { id: 9,  name: 'Silver Lance',        short: 'SL',  xp: 1600,  tier: 'silver',   motif: 'silverElite', count: 1 },
+    { id: 10, name: 'Quicksilver Ace',     short: 'QSA', xp: 1920,  tier: 'silver',   motif: 'silverElite', count: 2 },
+
+    // Gold Tier (11-15)
+    { id: 11, name: 'Gold I',              short: 'GD1', xp: 2280,  tier: 'gold',     motif: 'stars',       count: 1 },
+    { id: 12, name: 'Gold II',             short: 'GD2', xp: 2660,  tier: 'gold',     motif: 'stars',       count: 2 },
+    { id: 13, name: 'Gold III',            short: 'GD3', xp: 3060,  tier: 'gold',     motif: 'stars',       count: 3 },
+    { id: 14, name: 'Solar Striker',       short: 'SS',  xp: 3500,  tier: 'gold',     motif: 'stars',       count: 4 },
+    { id: 15, name: 'Sunforged Champion',  short: 'SFC', xp: 3980,  tier: 'gold',     motif: 'stars',       count: 5 },
+
+    // Diamond Tier (16-20)
+    { id: 16, name: 'Diamond I',           short: 'DM1', xp: 4500,  tier: 'diamond',  motif: 'diamond',     count: 1 },
+    { id: 17, name: 'Diamond II',          short: 'DM2', xp: 5040,  tier: 'diamond',  motif: 'diamond',     count: 2 },
+    { id: 18, name: 'Diamond III',         short: 'DM3', xp: 5620,  tier: 'diamond',  motif: 'diamond',     count: 3 },
+    { id: 19, name: 'Prism Breaker',       short: 'PB',  xp: 6240,  tier: 'diamond',  motif: 'diamond',     count: 4 },
+    { id: 20, name: 'Radiant Paragon',     short: 'RP',  xp: 6900,  tier: 'diamond',  motif: 'diamond',     count: 5 },
+
+    // Emerald Tier (21-25)
+    { id: 21, name: 'Emerald I',           short: 'EM1', xp: 7600,  tier: 'emerald',  motif: 'emerald',     count: 1 },
+    { id: 22, name: 'Emerald II',          short: 'EM2', xp: 8340,  tier: 'emerald',  motif: 'emerald',     count: 2 },
+    { id: 23, name: 'Emerald III',         short: 'EM3', xp: 9120,  tier: 'emerald',  motif: 'emerald',     count: 3 },
+    { id: 24, name: 'Verdant Keeper',      short: 'VK',  xp: 9940,  tier: 'emerald',  motif: 'emerald',     count: 4 },
+    { id: 25, name: 'Emerald Monarch',     short: 'EMN', xp: 10800, tier: 'emerald',  motif: 'emerald',     count: 5 },
+
+    // Sentinel Tier (26-30)
+    { id: 26, name: 'Sentinel I',          short: 'SN1', xp: 11720, tier: 'guardian', motif: 'guardian',    count: 1 },
+    { id: 27, name: 'Sentinel II',         short: 'SN2', xp: 12680, tier: 'guardian', motif: 'guardian',    count: 2 },
+    { id: 28, name: 'Sentinel III',        short: 'SN3', xp: 13680, tier: 'guardian', motif: 'guardian',    count: 3 },
+    { id: 29, name: 'Sentinel Prime',      short: 'SNP', xp: 14720, tier: 'guardian', motif: 'dmg',         count: 1 },
+    { id: 30, name: 'High Warden',         short: 'HW',  xp: 15820, tier: 'guardian', motif: 'dmg',         count: 2 },
+
+    // Stormwing Tier (31-35)
+    { id: 31, name: 'Stormwing I',         short: 'SW1', xp: 16980, tier: 'eagle',    motif: 'eagle',       count: 1 },
+    { id: 32, name: 'Stormwing II',        short: 'SW2', xp: 18200, tier: 'eagle',    motif: 'eagle',       count: 2 },
+    { id: 33, name: 'Stormwing III',       short: 'SW3', xp: 19480, tier: 'eagle',    motif: 'eagle',       count: 3 },
+    { id: 34, name: 'Skyreaver',           short: 'SKR', xp: 20820, tier: 'eagle',    motif: 'eagle',       count: 4 },
+    { id: 35, name: 'Stormwing Ascendant', short: 'SWA', xp: 22220, tier: 'eagle',    motif: 'eagle',       count: 5 },
+
+    // Zenith Tier (36-40)
+    { id: 36, name: 'Zenith I',            short: 'ZN1', xp: 23700, tier: 'global',   motif: 'supreme',     count: 1 },
+    { id: 37, name: 'Zenith II',           short: 'ZN2', xp: 25250, tier: 'global',   motif: 'supreme',     count: 2 },
+    { id: 38, name: 'Zenith III',          short: 'ZN3', xp: 26880, tier: 'global',   motif: 'supreme',     count: 3 },
+    { id: 39, name: 'Sovereign',           short: 'SOV', xp: 28600, tier: 'global',   motif: 'supreme',     count: 4 },
+    { id: 40, name: 'Apex Sovereign',      short: 'APX', xp: 30400, tier: 'global',   motif: 'global',      count: 1 },
   ];
 
   const MAX_RANK = RANKS[RANKS.length - 1];
@@ -229,43 +258,76 @@
         }
         // Horizontal bars framing stars
         inner += `<path d="M12 29 H26 V35 H12 Z M114 29 H128 V35 H114 Z" fill="url(#${gid}m)" opacity="0.75"/>`;
-      } else {
+      } else if (r.count === 4) {
         // Solar Striker: 4 stars + laurel accents
         const xs = [34, 58, 82, 106];
         for (const x of xs) {
           inner += `<path d="${starPath(x, 32, 10.5, 4.4)}" fill="url(#${gid}m)" stroke="#4a2e04" stroke-width="0.9"/>`;
         }
         inner += `<path d="M18 16 C10 24, 10 40, 18 48 M122 16 C130 24, 130 40, 122 48" stroke="url(#${gid}m)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      } else {
+        // Sunforged Champion: 4 stars + large radiant crown star + golden wreath
+        const xs = [34, 54, 86, 106];
+        for (const x of xs) {
+          inner += `<path d="${starPath(x, 34, 9.2, 3.8)}" fill="url(#${gid}m)" stroke="#4a2e04" stroke-width="0.8"/>`;
+        }
+        inner += `<path d="${starPath(70, 26, 14, 5.8)}" fill="#fff5b8" stroke="#78350f" stroke-width="1"/>`;
+        inner += `<path d="M18 14 C8 24, 8 42, 22 50 M122 14 C132 24, 132 42, 118 50" stroke="#ffe58f" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
       }
     } else if (r.motif === 'diamond') {
       // Faceted icy diamond prism(s) + crisp flank bars
-      const gap = 30;
-      const start = 70 - ((r.count - 1) * gap) / 2;
-      for (let i = 0; i < r.count; i++) {
-        const cx = start + i * gap;
-        inner += `<polygon points="${cx},14 ${cx + 12},32 ${cx},50 ${cx - 12},32" fill="url(#${gid}m)" stroke="#083344" stroke-width="1"/>`;
-        inner += `<polygon points="${cx},14 ${cx + 6},32 ${cx},50 ${cx - 6},32" fill="#ecfeff" opacity="0.45"/>`;
-        inner += `<polygon points="${cx},14 ${cx + 12},32 ${cx},27 ${cx - 12},32" fill="#ffffff" opacity="0.55"/>`;
-      }
-      inner += `<path d="M14 29 H26 L22 32 L26 35 H14 Z M126 29 H114 L118 32 L114 35 H126 Z" fill="url(#${gid}m)" opacity="0.8"/>`;
-      if (r.count === 3) {
-        inner += `<path d="M22 17 L14 32 L22 47 M118 17 L126 32 L118 47" stroke="#e0f2fe" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+      if (r.count <= 3) {
+        const gap = 30;
+        const start = 70 - ((r.count - 1) * gap) / 2;
+        for (let i = 0; i < r.count; i++) {
+          const cx = start + i * gap;
+          inner += `<polygon points="${cx},14 ${cx + 12},32 ${cx},50 ${cx - 12},32" fill="url(#${gid}m)" stroke="#083344" stroke-width="1"/>`;
+          inner += `<polygon points="${cx},14 ${cx + 6},32 ${cx},50 ${cx - 6},32" fill="#ecfeff" opacity="0.45"/>`;
+          inner += `<polygon points="${cx},14 ${cx + 12},32 ${cx},27 ${cx - 12},32" fill="#ffffff" opacity="0.55"/>`;
+        }
+        inner += `<path d="M14 29 H26 L22 32 L26 35 H14 Z M126 29 H114 L118 32 L114 35 H126 Z" fill="url(#${gid}m)" opacity="0.8"/>`;
+      } else if (r.count === 4) {
+        // Prism Breaker: big faceted centerpiece + flanking shards
+        inner += `<polygon points="70,10 88,32 70,54 52,32" fill="url(#${gid}m)" stroke="#083344" stroke-width="1.2"/>`;
+        inner += `<polygon points="70,10 79,32 70,54 61,32" fill="#ecfeff" opacity="0.5"/>`;
+        inner += `<polygon points="40,20 48,32 40,44 32,32" fill="url(#${gid}m)" opacity="0.85"/>`;
+        inner += `<polygon points="100,20 108,32 100,44 92,32" fill="url(#${gid}m)" opacity="0.85"/>`;
+        inner += `<path d="M18 16 L12 32 L18 48 M122 16 L128 32 L122 48" stroke="#bae6fd" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      } else {
+        // Radiant Paragon: starburst diamond crest + wing blades
+        inner += `<path d="M70 28 L16 14 L28 28 L16 34 L38 40 L70 46 L102 40 L124 34 L112 28 L124 14 Z" fill="url(#${gid}m)" opacity="0.45"/>`;
+        inner += `<polygon points="70,8 90,32 70,56 50,32" fill="url(#${gid}m)" stroke="#ecfeff" stroke-width="1.8"/>`;
+        inner += `<polygon points="70,8 80,32 70,56 60,32" fill="#ffffff" opacity="0.42"/>`;
+        inner += `<path d="${starPath(70, 32, 8.5, 3.6)}" fill="#ffffff"/>`;
       }
     } else if (r.motif === 'emerald') {
       // Octagonal emerald-cut gem(s) + jewel inner facets + laurel wings
-      const gap = 32;
-      const start = 70 - ((r.count - 1) * gap) / 2;
-      for (let i = 0; i < r.count; i++) {
-        const cx = start + i * gap;
-        inner += `<polygon points="${cx - 7},16 ${cx + 7},16 ${cx + 13},22 ${cx + 13},42 ${cx + 7},48 ${cx - 7},48 ${cx - 13},42 ${cx - 13},22" fill="url(#${gid}m)" stroke="#064e3b" stroke-width="1"/>`;
-        inner += `<polygon points="${cx - 4.5},21 ${cx + 4.5},21 ${cx + 8},25 ${cx + 8},39 ${cx + 4.5},43 ${cx - 4.5},43 ${cx - 8},39 ${cx - 8},25" fill="#065f46" stroke="#a7f3d0" stroke-width="1" opacity="0.85"/>`;
-        inner += `<path d="M${cx - 5} 23 L${cx + 4} 23 L${cx - 2} 35 Z" fill="#ecfdf5" opacity="0.5"/>`;
+      if (r.count <= 3) {
+        const gap = 32;
+        const start = 70 - ((r.count - 1) * gap) / 2;
+        for (let i = 0; i < r.count; i++) {
+          const cx = start + i * gap;
+          inner += `<polygon points="${cx - 7},16 ${cx + 7},16 ${cx + 13},22 ${cx + 13},42 ${cx + 7},48 ${cx - 7},48 ${cx - 13},42 ${cx - 13},22" fill="url(#${gid}m)" stroke="#064e3b" stroke-width="1"/>`;
+          inner += `<polygon points="${cx - 4.5},21 ${cx + 4.5},21 ${cx + 8},25 ${cx + 8},39 ${cx + 4.5},43 ${cx - 4.5},43 ${cx - 8},39 ${cx - 8},25" fill="#065f46" stroke="#a7f3d0" stroke-width="1" opacity="0.85"/>`;
+          inner += `<path d="M${cx - 5} 23 L${cx + 4} 23 L${cx - 2} 35 Z" fill="#ecfdf5" opacity="0.5"/>`;
+        }
+        inner += `<path d="M20 15 C11 23, 11 41, 20 49 M120 15 C129 23, 129 41, 120 49" stroke="url(#${gid}m)" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      } else if (r.count === 4) {
+        // Verdant Keeper: oversized jewel + golden laurel frame
+        inner += `<polygon points="60,12 80,12 90,22 90,42 80,52 60,52 50,42 50,22" fill="url(#${gid}m)" stroke="#064e3b" stroke-width="1.2"/>`;
+        inner += `<polygon points="63,19 77,19 83,25 83,39 77,45 63,45 57,39 57,25" fill="#065f46" stroke="#a7f3d0" stroke-width="1.2"/>`;
+        inner += `<path d="M22 14 C10 24, 10 40, 22 50 M118 14 C130 24, 130 40, 118 50" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+        inner += `<path d="M28 29 H44 L40 32 L44 35 H28 Z M112 29 H96 L100 32 L96 35 H112 Z" fill="url(#${gid}m)" opacity="0.9"/>`;
+      } else {
+        // Emerald Monarch: crowned royal emerald + wing blades + gold laurel
+        inner += `<path d="M70 30 L14 14 L26 26 L14 33 L36 39 L70 46 L104 39 L126 33 L114 26 L126 14 Z" fill="url(#${gid}m)" opacity="0.52"/>`;
+        inner += `<polygon points="60,14 80,14 90,23 90,43 80,52 60,52 50,43 50,23" fill="url(#${gid}m)" stroke="#fde68a" stroke-width="2"/>`;
+        inner += `<polygon points="63,21 77,21 82,26 82,39 77,44 63,44 58,39 58,26" fill="#064e3b" stroke="#d1fae5" stroke-width="1.1"/>`;
+        inner += `<path d="${starPath(70, 12, 7.5, 3.2)}" fill="#fde68a"/>`;
       }
-      inner += `<path d="M20 15 C11 23, 11 41, 20 49 M120 15 C129 23, 129 41, 120 49" stroke="${r.count === 3 ? '#fde68a' : 'url(#' + gid + 'm)'}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     } else if (r.motif === 'guardian') {
       // Crossed tactical blades / chevrons + laurel
       inner += `<path d="M26 44 L52 18 L57 23 L31 49 Z M52 44 L26 18 L21 23 L47 49 Z" fill="url(#${gid}m)" opacity="0.28"/>`;
-      // Laurel wreath left & right
       inner += `<path d="M36 15 C20 22, 20 42, 36 49 M104 15 C120 22, 120 42, 104 49" stroke="url(#${gid}m)" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
       if (r.count === 1) {
         inner += `<path d="M70 14 L84 32 L70 50 L56 32 Z" fill="url(#${gid}m)" stroke="${t.bg2}" stroke-width="1"/>`;
@@ -277,23 +339,45 @@
         inner += `<path d="${starPath(70, 19, 7, 3)}" fill="url(#${gid}m)"/>`;
       }
     } else if (r.motif === 'dmg') {
-      // Bold central star burst inside octagonal badge
-      inner += `<polygon points="70,8 92,16 102,32 92,48 70,56 48,48 38,32 48,16" fill="rgba(56,189,248,0.18)" stroke="url(#${gid}m)" stroke-width="2.6"/>`;
+      // Sentinel Prime (1) & High Warden (2): bold central star burst inside octagonal badge
+      const ringColor = r.count === 2 ? '#fde68a' : `url(#${gid}m)`;
+      inner += `<polygon points="70,8 92,16 102,32 92,48 70,56 48,48 38,32 48,16" fill="rgba(96,165,250,0.18)" stroke="${ringColor}" stroke-width="2.6"/>`;
       inner += `<path d="${starPath(70, 32, 15, 6)}" fill="url(#${gid}m)" stroke="${t.bg2}" stroke-width="1"/>`;
-      inner += `<path d="M12 24 H30 L24 32 L30 40 H12 L18 32 Z M128 24 H110 L116 32 L110 40 H128 L122 32 Z" fill="url(#${gid}m)" opacity="0.85"/>`;
+      inner += `<path d="M12 24 H30 L24 32 L30 40 H12 L18 32 Z M128 24 H110 L116 32 L110 40 H128 L122 32 Z" fill="${ringColor}" opacity="0.9"/>`;
+      if (r.count === 2) {
+        inner += `<path d="${starPath(70, 10, 6.5, 2.8)}" fill="#fde68a"/>`;
+      }
     } else if (r.motif === 'eagle') {
-      // Spread wings + crown star
+      // Stormwing I-III, Skyreaver (4), Stormwing Ascendant (5)
       inner += `<path d="M70 28 L18 14 L26 24 L14 27 L32 34 L22 39 L48 39 L70 46 L92 39 L118 39 L108 34 L126 27 L114 24 L122 14 Z" fill="url(#${gid}m)" stroke="${t.bg2}" stroke-width="0.9" stroke-linejoin="round"/>`;
       inner += `<path d="M70 12 L80 28 L70 48 L60 28 Z" fill="#f5d0fe" opacity="0.9"/>`;
-      if (r.count === 2) {
+      if (r.count >= 2 && r.count <= 3) {
+        const starCount = r.count - 1;
+        const start = starCount === 1 ? 70 : 58;
+        for (let i = 0; i < starCount; i++) {
+          inner += `<path d="${starPath(start + i * 24, 50, 5.5, 2.3)}" fill="#f5d0fe"/>`;
+        }
+      }
+      if (r.count >= 4) {
         inner += `<path d="M36 47 C52 54, 88 54, 104 47" stroke="#fde68a" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-        inner += `<path d="${starPath(70, 12, 7.5, 3.2)}" fill="#fde68a"/>`;
+      }
+      if (r.count === 5) {
+        inner += `<path d="${starPath(70, 12, 8, 3.3)}" fill="#fde68a"/>`;
       }
     } else if (r.motif === 'supreme') {
-      // Winged shield + radiant globe core
-      inner += `<path d="M70 28 L16 12 L28 25 L16 31 L36 37 L54 44 L70 50 L86 44 L104 37 L124 31 L112 25 L124 12 Z" fill="url(#${gid}m)" opacity="0.92"/>`;
+      // Zenith I-III + Sovereign (4): winged shield + radiant globe core
+      inner += `<path d="M70 28 L16 12 L28 25 L16 31 L36 37 L54 44 L70 50 L86 44 L104 37 L124 31 L112 25 L124 12 Z" fill="url(#${gid}m)" opacity="${r.count === 4 ? 0.96 : 0.72}"/>`;
       inner += `<circle cx="70" cy="32" r="14" fill="${t.bg2}" stroke="#ffe58f" stroke-width="2.5"/>`;
-      inner += `<path d="${starPath(70, 32, 9.5, 4)}" fill="#ffe58f"/>`;
+      if (r.count <= 3) {
+        const gap = 12;
+        const start = 70 - ((r.count - 1) * gap) / 2;
+        for (let i = 0; i < r.count; i++) {
+          inner += `<path d="${starPath(start + i * gap, 32, 5.5, 2.3)}" fill="#ffe58f"/>`;
+        }
+      } else {
+        inner += `<path d="${starPath(70, 32, 10, 4.2)}" fill="#ffe58f"/>`;
+        inner += `<path d="${starPath(70, 11, 6, 2.5)}" fill="#fff9d6"/>`;
+      }
     } else if (r.motif === 'global') {
       // Radiant globe + golden wings + crest (Apex Sovereign)
       inner += `<path d="M70 30 L8 10 L22 24 L10 30 L28 36 L18 43 L48 44 L70 50 L92 44 L122 43 L112 36 L130 30 L118 24 L132 10 Z" fill="url(#${gid}m)" stroke="#4a2802" stroke-width="0.8"/>`;

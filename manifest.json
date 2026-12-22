@@ -1,7 +1,7 @@
 {
   "name": "RANKUP — Solo Daily Progression",
   "short_name": "RANKUP",
-  "description": "Gamified solo self-care and chore routine tracker with 26 competitive ranks and Prestige.",
+  "description": "Gamified solo self-care and chore routine tracker with 40 competitive ranks and Prestige.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
