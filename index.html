@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RANKUP" />
-  <meta name="description" content="Solo gamified self-care and anti-procrastination routine tracker with CS:GO-style ranks and Prestige." />
+  <meta name="description" content="Solo gamified self-care and anti-procrastination routine tracker with 18 competitive ranks and Prestige." />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -64,10 +64,10 @@
             <div class="rank-emblem-wrap" id="hero-emblem-wrap"></div>
             <div class="rank-hero-info">
               <div class="rank-tier-row">
-                <span class="rank-tier-label" id="hero-tier-label">SILVER TIER</span>
+                <span class="rank-tier-label" id="hero-tier-label">IRON TIER</span>
                 <span class="prestige-chip hidden" id="hero-prestige-chip"></span>
               </div>
-              <h1 class="rank-title" id="hero-rank-name">Silver I</h1>
+              <h1 class="rank-title" id="hero-rank-name">Iron I</h1>
               <div class="rank-meta-row">
                 <span class="rank-xp-main"><strong id="hero-xp-current">0</strong> <span id="hero-xp-next">/ 150 XP</span></span>
                 <span class="rank-bonus-tag hidden" id="hero-bonus-tag">+0% XP</span>
@@ -81,7 +81,7 @@
           </div>
 
           <div class="rank-hero-foot">
-            <span class="hero-next-label" id="hero-next-label">150 XP to Silver II</span>
+            <span class="hero-next-label" id="hero-next-label">150 XP to Iron II</span>
             <span class="hero-reset-timer" id="hero-reset-timer" title="Time left before missed tasks lose XP">Resets in --:--</span>
           </div>
 
@@ -176,6 +176,26 @@
           <span class="solo-badge">SOLO</span>
         </div>
 
+        <!-- Big Current Rank Showcase -->
+        <div class="rank-showcase" id="rank-showcase">
+          <div class="rank-showcase-glow" aria-hidden="true"></div>
+          <div class="rank-showcase-top">
+            <span class="rank-tier-label" id="showcase-tier-label">IRON TIER</span>
+            <span class="prestige-chip hidden" id="showcase-prestige-chip"></span>
+          </div>
+          <div class="rank-showcase-emblem" id="showcase-emblem"></div>
+          <h2 class="rank-showcase-name" id="showcase-rank-name">Iron I</h2>
+          <div class="rank-showcase-sub" id="showcase-rank-pos">Rank 1 of 18</div>
+          <div class="xp-bar-track showcase-bar">
+            <div class="xp-bar-fill" id="showcase-xp-fill"></div>
+            <div class="xp-bar-shine"></div>
+          </div>
+          <div class="rank-showcase-foot">
+            <strong id="showcase-xp-current">0 XP</strong>
+            <span id="showcase-xp-next">150 XP to Iron II</span>
+          </div>
+        </div>
+
         <!-- Prestige Showcase Card -->
         <div class="card prestige-card" id="prestige-card">
           <div class="prestige-card-bg" aria-hidden="true"></div>
@@ -184,7 +204,7 @@
             <div class="prestige-copy">
               <div class="card-label" id="prestige-label">PRESTIGE STATUS</div>
               <h2 class="prestige-heading" id="prestige-title">No Prestige Yet</h2>
-              <p class="prestige-desc" id="prestige-desc">Reach <strong>Global Elite</strong> to reset to Silver I and claim your permanent Prestige I medallion +5% XP bonus.</p>
+              <p class="prestige-desc" id="prestige-desc">Reach <strong>Apex Sovereign</strong> to reset to Iron I and claim your permanent Prestige I medallion +5% XP bonus.</p>
             </div>
           </div>
 
@@ -327,7 +347,7 @@
               <button class="secondary-btn" id="btn-sim-xp" type="button">+500 Test XP</button>
             </div>
             <div class="setting-btn-row">
-              <button class="secondary-btn" id="btn-sim-max-rank" type="button">Jump to Global Elite</button>
+              <button class="secondary-btn" id="btn-sim-max-rank" type="button">Jump to Apex Sovereign</button>
             </div>
           </details>
         </div>
@@ -526,7 +546,7 @@
       <div class="celebrate-rays" aria-hidden="true"></div>
       <div class="celebrate-tag" id="celebrate-tag">RANK UP</div>
       <div class="celebrate-emblem" id="celebrate-emblem"></div>
-      <h2 class="celebrate-title" id="celebrate-title">Gold Nova I</h2>
+      <h2 class="celebrate-title" id="celebrate-title">Amber I</h2>
       <p class="celebrate-sub" id="celebrate-sub">Your daily consistency just paid off.</p>
       <button class="primary-btn wide" id="btn-close-celebrate" type="button">Continue</button>
     </div>
@@ -535,11 +555,11 @@
   <!-- MODAL: Prestige Confirmation -->
   <div class="modal-backdrop hidden center-modal" id="prestige-modal" role="dialog" aria-modal="true">
     <div class="celebrate-card prestige-mode">
-      <div class="celebrate-tag gold">CALL OF DUTY STYLE</div>
+      <div class="celebrate-tag gold">PRESTIGE RESET</div>
       <div class="celebrate-emblem" id="prestige-confirm-emblem"></div>
       <h2 class="celebrate-title" id="prestige-confirm-title">Enter Prestige I?</h2>
       <p class="celebrate-sub">
-        Your rank resets to <strong>Silver I (0 XP)</strong> for a fresh climb. You keep all routines, streaks, and history — and permanently unlock this Prestige medallion plus <strong id="prestige-confirm-bonus">+5% XP</strong>.
+        Your rank resets to <strong>Iron I (0 XP)</strong> for a fresh climb. You keep all routines, streaks, and history — and permanently unlock this Prestige medallion plus <strong id="prestige-confirm-bonus">+5% XP</strong>.
       </p>
       <div class="confirm-actions">
         <button class="secondary-btn" id="btn-cancel-prestige" type="button">Not Yet</button>

@@ -1,8 +1,8 @@
 # RANKUP
 
 Solo, offline-first mobile web app (PWA) for self-care and anti-procrastination with:
-- 18 CS:GO-style competitive ranks (`Silver I` → `Global Elite`)
-- Call of Duty-style Prestige system (Roman-numeral medallions + `+5% XP` bonus per Prestige, capped at `+50%`)
+- 18 original competitive ranks (`Iron I` → `Apex Sovereign`) across 5 tiers
+- Prestige system (Roman-numeral medallions + `+5% XP` bonus per Prestige, capped at `+50%`)
 - Fixed difficulty XP tiers (`Easy`, `Medium`, `Hard`, `Boss`) — no manual XP editing
 - Flexible schedules: Weekly, Bi-weekly, Monthly, Quarterly, Every X Days, and One-time
 - End-of-day missed-task XP penalties (with deranking & Daily Debrief)

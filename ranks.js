@@ -1,8 +1,8 @@
-// CS:GO-inspired 18-rank competitive ladder + CoD-style Prestige medallions
+// Original 18-rank solo progression ladder + Prestige medallions
 (function (global) {
   const TIERS = {
     silver: {
-      label: 'Silver Tier',
+      label: 'Iron Tier',
       accent: '#9fb0c8',
       accent2: '#e2e8f0',
       glow: 'rgba(159, 176, 200, 0.30)',
@@ -12,7 +12,7 @@
       metal2: '#7a8ba3',
     },
     gold: {
-      label: 'Gold Nova Tier',
+      label: 'Amber Tier',
       accent: '#f0b83e',
       accent2: '#ffe58f',
       glow: 'rgba(240, 184, 62, 0.34)',
@@ -22,7 +22,7 @@
       metal2: '#b87615',
     },
     guardian: {
-      label: 'Master Guardian Tier',
+      label: 'Sentinel Tier',
       accent: '#38bdf8',
       accent2: '#7dd3fc',
       glow: 'rgba(56, 189, 248, 0.34)',
@@ -32,7 +32,7 @@
       metal2: '#0284c7',
     },
     eagle: {
-      label: 'Legendary Tier',
+      label: 'Stormwing Tier',
       accent: '#c084fc',
       accent2: '#f0abfc',
       glow: 'rgba(192, 132, 252, 0.36)',
@@ -42,7 +42,7 @@
       metal2: '#9333ea',
     },
     global: {
-      label: 'Apex Tier',
+      label: 'Zenith Tier',
       accent: '#fbbf24',
       accent2: '#fff3b0',
       glow: 'rgba(251, 191, 36, 0.45)',
@@ -53,26 +53,26 @@
     },
   };
 
-  // 18 Ranks calibrated so ~250 XP/day hits Silver II on day 1 and Global Elite in ~38-40 days
+  // 18 original ranks calibrated so ~250 XP/day hits Iron II on day 1 and Apex Sovereign in ~38-40 days
   const RANKS = [
-    { id: 1,  name: 'Silver I',                       short: 'S1',   xp: 0,    tier: 'silver',   motif: 'chevrons', count: 1 },
-    { id: 2,  name: 'Silver II',                      short: 'S2',   xp: 150,  tier: 'silver',   motif: 'chevrons', count: 2 },
-    { id: 3,  name: 'Silver III',                     short: 'S3',   xp: 320,  tier: 'silver',   motif: 'chevrons', count: 3 },
-    { id: 4,  name: 'Silver IV',                      short: 'S4',   xp: 520,  tier: 'silver',   motif: 'chevrons', count: 4 },
-    { id: 5,  name: 'Silver Elite',                   short: 'SE',   xp: 750,  tier: 'silver',   motif: 'silverElite', count: 1 },
-    { id: 6,  name: 'Silver Elite Master',            short: 'SEM',  xp: 1020, tier: 'silver',   motif: 'silverElite', count: 2 },
-    { id: 7,  name: 'Gold Nova I',                    short: 'GN1',  xp: 1350, tier: 'gold',     motif: 'stars', count: 1 },
-    { id: 8,  name: 'Gold Nova II',                   short: 'GN2',  xp: 1720, tier: 'gold',     motif: 'stars', count: 2 },
-    { id: 9,  name: 'Gold Nova III',                  short: 'GN3',  xp: 2150, tier: 'gold',     motif: 'stars', count: 3 },
-    { id: 10, name: 'Gold Nova Master',               short: 'GNM',  xp: 2650, tier: 'gold',     motif: 'stars', count: 4 },
-    { id: 11, name: 'Master Guardian I',              short: 'MG1',  xp: 3220, tier: 'guardian', motif: 'guardian', count: 1 },
-    { id: 12, name: 'Master Guardian II',             short: 'MG2',  xp: 3860, tier: 'guardian', motif: 'guardian', count: 2 },
-    { id: 13, name: 'Master Guardian Elite',          short: 'MGE',  xp: 4580, tier: 'guardian', motif: 'guardian', count: 3 },
-    { id: 14, name: 'Distinguished Master Guardian',  short: 'DMG',  xp: 5380, tier: 'guardian', motif: 'dmg', count: 1 },
-    { id: 15, name: 'Legendary Eagle',                short: 'LE',   xp: 6280, tier: 'eagle',    motif: 'eagle', count: 1 },
-    { id: 16, name: 'Legendary Eagle Master',         short: 'LEM',  xp: 7280, tier: 'eagle',    motif: 'eagle', count: 2 },
-    { id: 17, name: 'Supreme Master First Class',     short: 'SMFC', xp: 8400, tier: 'global',   motif: 'supreme', count: 1 },
-    { id: 18, name: 'Global Elite',                   short: 'GE',   xp: 9650, tier: 'global',   motif: 'global', count: 1 },
+    { id: 1,  name: 'Iron I',               short: 'IR1', xp: 0,    tier: 'silver',   motif: 'chevrons', count: 1 },
+    { id: 2,  name: 'Iron II',              short: 'IR2', xp: 150,  tier: 'silver',   motif: 'chevrons', count: 2 },
+    { id: 3,  name: 'Iron III',             short: 'IR3', xp: 320,  tier: 'silver',   motif: 'chevrons', count: 3 },
+    { id: 4,  name: 'Iron IV',              short: 'IR4', xp: 520,  tier: 'silver',   motif: 'chevrons', count: 4 },
+    { id: 5,  name: 'Steel Initiate',       short: 'SI',  xp: 750,  tier: 'silver',   motif: 'silverElite', count: 1 },
+    { id: 6,  name: 'Steel Vanguard',       short: 'SV',  xp: 1020, tier: 'silver',   motif: 'silverElite', count: 2 },
+    { id: 7,  name: 'Amber I',              short: 'AM1', xp: 1350, tier: 'gold',     motif: 'stars', count: 1 },
+    { id: 8,  name: 'Amber II',             short: 'AM2', xp: 1720, tier: 'gold',     motif: 'stars', count: 2 },
+    { id: 9,  name: 'Amber III',            short: 'AM3', xp: 2150, tier: 'gold',     motif: 'stars', count: 3 },
+    { id: 10, name: 'Solar Striker',        short: 'SS',  xp: 2650, tier: 'gold',     motif: 'stars', count: 4 },
+    { id: 11, name: 'Sentinel I',           short: 'SN1', xp: 3220, tier: 'guardian', motif: 'guardian', count: 1 },
+    { id: 12, name: 'Sentinel II',          short: 'SN2', xp: 3860, tier: 'guardian', motif: 'guardian', count: 2 },
+    { id: 13, name: 'Sentinel Prime',       short: 'SNP', xp: 4580, tier: 'guardian', motif: 'guardian', count: 3 },
+    { id: 14, name: 'High Warden',          short: 'HW',  xp: 5380, tier: 'guardian', motif: 'dmg', count: 1 },
+    { id: 15, name: 'Stormwing',            short: 'SW',  xp: 6280, tier: 'eagle',    motif: 'eagle', count: 1 },
+    { id: 16, name: 'Stormwing Ascendant',  short: 'SWA', xp: 7280, tier: 'eagle',    motif: 'eagle', count: 2 },
+    { id: 17, name: 'Sovereign',            short: 'SOV', xp: 8400, tier: 'global',   motif: 'supreme', count: 1 },
+    { id: 18, name: 'Apex Sovereign',       short: 'APX', xp: 9650, tier: 'global',   motif: 'global', count: 1 },
   ];
 
   const MAX_RANK = RANKS[RANKS.length - 1];
@@ -157,7 +157,7 @@
     return d + 'Z';
   }
 
-  // Generates a bespoke CS:GO-style wide rank plate SVG
+  // Generates a bespoke wide metallic rank plate SVG
   function renderRankSVG(rankId) {
     const r = RANKS.find((x) => x.id === rankId) || RANKS[0];
     const t = TIERS[r.tier];
@@ -192,7 +192,7 @@
         // Horizontal bars framing stars
         inner += `<path d="M12 29 H26 V35 H12 Z M114 29 H128 V35 H114 Z" fill="url(#${gid}m)" opacity="0.75"/>`;
       } else {
-        // Gold Nova Master: 4 stars + laurel accents
+        // Solar Striker: 4 stars + laurel accents
         const xs = [34, 58, 82, 106];
         for (const x of xs) {
           inner += `<path d="${starPath(x, 32, 10.5, 4.4)}" fill="url(#${gid}m)" stroke="#4a2e04" stroke-width="0.9"/>`;
@@ -232,7 +232,7 @@
       inner += `<circle cx="70" cy="32" r="14" fill="${t.bg2}" stroke="#ffe58f" stroke-width="2.5"/>`;
       inner += `<path d="${starPath(70, 32, 9.5, 4)}" fill="#ffe58f"/>`;
     } else if (r.motif === 'global') {
-      // Iconic Global Elite radiant globe + golden wings + crest
+      // Radiant globe + golden wings + crest (Apex Sovereign)
       inner += `<path d="M70 30 L8 10 L22 24 L10 30 L28 36 L18 43 L48 44 L70 50 L92 44 L122 43 L112 36 L130 30 L118 24 L132 10 Z" fill="url(#${gid}m)" stroke="#4a2802" stroke-width="0.8"/>`;
       inner += `<circle cx="70" cy="32" r="16.5" fill="url(#${gid}g)" stroke="#fff9d6" stroke-width="2.2"/>`;
       inner += `<ellipse cx="70" cy="32" rx="8" ry="16" fill="none" stroke="#fff7c2" stroke-width="1.2" opacity="0.75"/>`;
@@ -264,7 +264,7 @@
     `;
   }
 
-  // Generates a bespoke Call of Duty-style Prestige Medallion SVG
+  // Generates a bespoke Prestige Medallion SVG
   function renderPrestigeSVG(level) {
     const safe = Math.max(0, level);
     if (safe === 0) {

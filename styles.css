@@ -947,6 +947,93 @@ body {
   flex-shrink: 0;
 }
 
+/* Big Current Rank Showcase (Rank Tab) */
+.rank-showcase {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 18px 18px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(165deg, var(--surface-2) 0%, #0b0f17 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.rank-showcase-glow {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  transform: translate(-50%, -50%);
+  width: 280px;
+  height: 180px;
+  background: radial-gradient(ellipse, var(--rank-glow) 0%, transparent 68%);
+  pointer-events: none;
+  transition: background 0.5s ease;
+}
+
+.rank-showcase-top {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rank-showcase-emblem {
+  position: relative;
+  width: 196px;
+  height: 92px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 12px 26px var(--rank-glow));
+}
+
+.rank-showcase-emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
+.rank-showcase-name {
+  position: relative;
+  margin: 0;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.rank-showcase-sub {
+  position: relative;
+  margin: 4px 0 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.showcase-bar {
+  position: relative;
+  height: 12px;
+}
+
+.rank-showcase-foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-showcase-foot strong {
+  color: var(--text);
+}
+
 /* Prestige Showcase */
 .prestige-card {
   position: relative;

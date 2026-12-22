@@ -172,7 +172,7 @@
       $('hero-next-label').textContent = `${rem.toLocaleString()} XP to ${info.next.name}`;
     } else {
       $('hero-xp-next').textContent = '· MAX';
-      $('hero-next-label').textContent = 'Global Elite achieved — Prestige ready';
+      $('hero-next-label').textContent = 'Apex Sovereign achieved — Prestige ready';
     }
 
     const pct = Math.round(info.progress * 100);
@@ -460,6 +460,26 @@
     const info = RANK_SYSTEM.getRankForXP(state.xp);
     const nextPrestige = state.prestige + 1;
     const bonusPct = RANK_SYSTEM.getPrestigeBonusPct(state.prestige);
+    const pct = Math.round(info.progress * 100);
+
+    // Big Current Rank Showcase
+    $('showcase-tier-label').textContent = info.tier.label;
+    $('showcase-emblem').innerHTML = RANK_SYSTEM.renderRankSVG(info.rank.id);
+    $('showcase-rank-name').textContent = info.rank.name;
+    $('showcase-rank-pos').textContent = `Rank ${info.rank.id} of ${RANK_SYSTEM.RANKS.length}`;
+    $('showcase-xp-fill').style.width = `${pct}%`;
+    $('showcase-xp-current').textContent = `${state.xp.toLocaleString()} XP`;
+    $('showcase-xp-next').textContent = info.next
+      ? `${(info.next.xp - state.xp).toLocaleString()} XP to ${info.next.name}`
+      : 'Max Rank Achieved';
+
+    const sChip = $('showcase-prestige-chip');
+    if (state.prestige > 0) {
+      sChip.textContent = `Prestige ${RANK_SYSTEM.toRoman(state.prestige)}`;
+      sChip.classList.remove('hidden');
+    } else {
+      sChip.classList.add('hidden');
+    }
 
     $('prestige-card-emblem').innerHTML = RANK_SYSTEM.renderPrestigeSVG(state.prestige);
     if (state.prestige > 0) {
@@ -471,11 +491,11 @@
     }
 
     if (info.isMax) {
-      $('prestige-desc').innerHTML = `You reached <strong>Global Elite</strong>! Reset to Silver I now to earn <strong>Prestige ${RANK_SYSTEM.toRoman(nextPrestige)} (${RANK_SYSTEM.getPrestigeTitle(nextPrestige)})</strong> and +${RANK_SYSTEM.getPrestigeBonusPct(nextPrestige)}% XP.`;
+      $('prestige-desc').innerHTML = `You reached <strong>Apex Sovereign</strong>! Reset to Iron I now to earn <strong>Prestige ${RANK_SYSTEM.toRoman(nextPrestige)} (${RANK_SYSTEM.getPrestigeTitle(nextPrestige)})</strong> and +${RANK_SYSTEM.getPrestigeBonusPct(nextPrestige)}% XP.`;
       $('btn-enter-prestige').classList.remove('hidden');
     } else {
       const rem = RANK_SYSTEM.MAX_RANK.xp - state.xp;
-      $('prestige-desc').innerHTML = `<strong>${rem.toLocaleString()} XP</strong> away from Global Elite to unlock Prestige ${RANK_SYSTEM.toRoman(nextPrestige)} (+${RANK_SYSTEM.getPrestigeBonusPct(nextPrestige)}% XP bonus).`;
+      $('prestige-desc').innerHTML = `<strong>${rem.toLocaleString()} XP</strong> away from Apex Sovereign to unlock Prestige ${RANK_SYSTEM.toRoman(nextPrestige)} (+${RANK_SYSTEM.getPrestigeBonusPct(nextPrestige)}% XP bonus).`;
       $('btn-enter-prestige').classList.add('hidden');
     }
 
@@ -1034,7 +1054,7 @@
       state.lastProcessedDate = freshToday;
       STORE.saveState(state);
       renderAll();
-      showToast('Progress reset to Silver I');
+      showToast('Progress reset to Iron I');
     });
 
     // Streak pill opens Record tab
@@ -1069,7 +1089,7 @@
     $('btn-sim-max-rank').addEventListener('click', () => {
       const need = RANK_SYSTEM.MAX_RANK.xp - state.xp;
       if (need <= 0) {
-        showToast('Already at Global Elite!');
+        showToast('Already at Apex Sovereign!');
         return;
       }
       state.xp = RANK_SYSTEM.MAX_RANK.xp;

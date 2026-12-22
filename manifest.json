@@ -1,7 +1,7 @@
 {
   "name": "RANKUP — Solo Daily Progression",
   "short_name": "RANKUP",
-  "description": "Gamified solo self-care and chore routine tracker with CS:GO-style ranks and CoD-style Prestige.",
+  "description": "Gamified solo self-care and chore routine tracker with 18 competitive ranks and Prestige.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
